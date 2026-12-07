@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.5.0
+
+Small fixes to the swipe screen and to the cards the search writes.
+
+- **The "why?" question moved above the card** and now names the job: "Why did you pass on <job> at <company>?" It
+  is asked only after you pass on a job. After ♥ or "✓ Already applied" the next card comes straight up. If you
+  typed a note before swiping, you see "Note saved for <job>: <note>" for a few seconds.
+- **The setting is now "Ask why when I pass on a job"** (Preferences → Swipe notes). Your earlier choice is kept.
+- **Cards no longer overlap the ✕ and ♥ buttons.** New cards from the search have a shorter title (no "(m/w/d)" or
+  city tacked on), a blurb of at most 35 words, a one-sentence reason and 3–4 short tags. Cards already on your
+  board are not changed.
+- **No line under the title any more.** The schedule is still in Preferences and in "You're all caught up."
+- **"View job ad ↗"** replaces "View full posting ↗" on the card and "View posting ↗" on Applied and Passed jobs.
+  "✓ Already applied" and "View job ad ↗" now fit side by side on a small phone.
+- Boards made with an earlier version keep working. Run `/job-swipe-configure` and accept the rebuild to get these
+  changes on your board.
+
 ## 0.4.0
 
 The plugin now ships only instructions and pictures, no code, so it can be listed in the Claude plugin directory.
