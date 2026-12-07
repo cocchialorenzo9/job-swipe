@@ -1,6 +1,6 @@
 # Board spec
 
-**Board spec version: 0.4.0.** This file describes a Job Swipe board completely: what it shows, what it looks like,
+**Board spec version: 0.5.0.** This file describes a Job Swipe board completely: what it shows, what it looks like,
 what it stores and how it behaves. `/job-swipe-configure` builds each person's board from it. The screenshots in
 `board-screens/` show what a correct build looks like (phone width, 390 px). When this text and a screenshot
 disagree, this text is right.
@@ -12,7 +12,7 @@ disagree, this text is right.
 2. Write the board as **one HTML file** named `job-swipe.html` in the working directory: inline style and inline
    script, no build step, no frameworks, no external file except the two pdf.js files listed under
    [CV viewer](#cv-viewer).
-3. Put `Board spec version: 0.4.0` (this file's version) into the page as the value shown in the preferences
+3. Put `Board spec version: 0.5.0` (this file's version) into the page as the value shown in the preferences
    screen's "Board version" row.
 4. Go through the [acceptance checklist](#acceptance-checklist). Fix every item that fails before you publish.
 5. Look at your build next to the screenshots in `board-screens/`, in light and dark. Same layout, spacing,
@@ -47,7 +47,7 @@ Read and write through the `db` capability. Two collections.
 | `cvEnabled` | Whether tailored CVs are on |
 | `cvSchedule` | Human text for the CV run |
 | `timezone` | IANA time zone |
-| `askWhyAfterSwipe` | `false` turns off the "why?" strip; missing means on |
+| `askWhyAfterSwipe` | `false` turns off the question after a pass ("why did you pass?"); missing means on |
 
 The board writes only `brief`, `briefUpdatedAt` and `askWhyAfterSwipe` to `profile/me`. To write, read the doc,
 then update it if it exists, otherwise create it with just these fields.
@@ -60,9 +60,9 @@ then update it if it exists, otherwise create it with just these fields.
 | `company`, `title`, `location` | Text |
 | `remote` | `true` adds " · Remote" after the location |
 | `postedDate`, `addedDate` | Text dates |
-| `blurb` | A few sentences about the role |
-| `matchReason` | Why it matched; optional |
-| `tags` | List of short texts; ignore if not a list |
+| `blurb` | A short description of the role (at most 35 words from the search) |
+| `matchReason` | Why it matched, one sentence; optional |
+| `tags` | List of 3–4 short texts; ignore if not a list |
 | `url` | The posting |
 | `swipedAt`, `appliedAt` | ISO times the board sets |
 | `note` | The person's own "why", up to 140 characters |
@@ -97,14 +97,14 @@ Define these once and use only them. Dark values apply when the system is dark, 
 - Font: the system UI stack (`-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`). Buttons and
   inputs inherit it.
 - Page: padding 24 px top, 16 px sides, 48 px bottom; content column max 460 px wide, centred.
-- Every tappable control is at least 44 px tall, except the small text buttons named below.
+- Every tappable control is at least 44 px tall, except the small text buttons named below and the strip's "Not now" and
+  "Don't ask again" (36 px tall, so ✕ and ♥ stay on screen while the strip asks).
 - Focus: a 2 px accent outline, 2 px offset, on every button, link and tab when focused by keyboard.
 - Disabled buttons: 40–60% opacity, default cursor.
 
 | Element | Size and weight | Colour | Other |
 |---|---|---|---|
 | Title ("Job Swipe · Alex") | 19 px bold | text | Letter spacing −0.01em |
-| Subline under the title | 13 px, line height 1.45 | sub | 20 px below |
 | Company | 13 px semibold | accent | 4 px below |
 | Job title on the swipe card | 20 px bold, line height 1.25 | text | 8 px below |
 | Job title on list cards | 16 px bold | text | 6 px below |
@@ -135,30 +135,30 @@ a time; switching scrolls to the top. A full-screen **CV viewer** opens on top o
 
 ### Top bar (every view)
 
-- Left: the title "Job Swipe · <first name>" ("Job Swipe" without a name). Under it the subline:
-  "Right = interested, left = pass. New jobs arrive <searchSchedule, or 'at the next search'>." plus, when CVs are
-  on, " Liked jobs get a tailored CV <cvSchedule, or 'at the next CV run'>."
+- Left: the title "Job Swipe · <first name>" ("Job Swipe" without a name). Nothing under it.
 - Right, side by side with 8 px between: the round ⚙ button (label "Preferences", tooltip "What I'm looking for")
   and a ♥ pill with a green badge holding the number of liked jobs (tooltip "Jobs you liked").
+- The bar is one row, its items vertically centred, with 18 px below it. The schedule is not shown here: it is in
+  Preferences and in the "all caught up" text.
 
 ### Swipe view — `swipe-card-*.png`, `swipe-why-strip-light.png`, `swipe-empty-light.png`
 
 From top to bottom:
 1. Counts line: "<n> to review" on the left; on the right a small accent text button "↶ Undo", hidden until the
    first swipe.
-2. The stage with the top pending job's card:
+2. The "why?" strip, only after a pass (see behaviour), 12 px above the stage.
+3. The stage with the top pending job's card:
    - Company ("Unknown company" if missing), title ("Untitled role"), meta line, blurb.
    - "**Why it matched:** …" box, only when `matchReason` is set.
    - Tags.
    - Footer, space between: "✓ Already applied" (chip-bg button, 1 px border, tooltip "You applied to this job
-     elsewhere") on the left; "View full posting ↗" (accent button, white bold text) on the right, only with a
-     valid link.
+     elsewhere") on the left; "View job ad ↗" (accent button, white bold text) on the right, only with a
+     valid link. Both buttons have 12 px side padding, so they fit side by side on a 360 px wide screen.
    - Two stamps, hidden until dragging: "INTERESTED" top right in like colour, rotated −12°; "PASS" top left in
      pass colour, rotated 12°. 22 px, weight 800, 3 px border, radius 10.
-3. The ✕ and ♥ round buttons (labels "Not interested" and "Interested").
-4. The note row: a full-width input "Why? (optional)" (max 140), and under it 12 px sub text "Saved with your
-   swipe. The next search reads it."
-5. The "why?" strip, in place of the note row, after a swipe (see behaviour).
+4. The ✕ and ♥ round buttons (labels "Not interested" and "Interested").
+5. The note row: a full-width input "Why? (optional)" (max 140), and under it 12 px sub text "Saved with your
+   swipe. The next search reads it." It is hidden while the strip is asking.
 6. Stats: rows "Interested", "Applied", "Passed" with counts.
 
 Empty states replace the card and hide the buttons and note row, centred in sub colour with a 34 px 🎉 above:
@@ -197,8 +197,8 @@ radius 10, 12.5 px:
 **Actions** in one row, the primary action always on the right, filling the remaining width:
 - Interested: "Mark applied" (chip-bg, 1 px border), "Pass" (pass-coloured border and text, transparent), then
   "Apply ↗" (accent). "Pass" opens a row with an input "Optional: why?" and a "Confirm pass" button in pass colour.
-- Applied: "♥ Move to interested" (like-coloured border and text), then "View posting ↗".
-- Passed: "♥ Move to interested", then "View posting ↗".
+- Applied: "♥ Move to interested" (like-coloured border and text), then "View job ad ↗".
+- Passed: "♥ Move to interested", then "View job ad ↗".
 - Without a valid link the primary action is a greyed "No link saved" (chip-bg, sub text).
 
 Empty tabs, centred, 34 px symbol above:
@@ -215,7 +215,7 @@ Empty tabs, centred, 34 px symbol above:
    deal-breakers…". Below: an accent "Save" button (disabled until the text changes) and a status text: "Last
    saved <day>" when known.
 2. **Swipe notes**: text "A short "why" is the strongest hint for the next search. You can always type one before
-   you swipe." and a checkbox "Ask "why?" after each swipe" (20 px, accent colour), checked unless
+   you swipe." and a checkbox "Ask why when I pass on a job" (20 px, accent colour), checked unless
    `askWhyAfterSwipe` is `false`.
 3. **Schedule**: rows with the label left in sub and the value right in bold text: "New jobs" (searchSchedule or
    "not scheduled"), "Tailored CVs" (cvSchedule, "on" or "off"), "Time zone" (or "—"), "Board version" (this
@@ -274,16 +274,27 @@ A card that fails to render is skipped, and the next one is shown.
 
 ### The "why?" strip — `swipe-why-strip-light.png`
 
-1. After a swipe without a note, when asking is on: a bordered box (card background, radius 14, padding 12) with
-   a head line "**♥ Interested** · <job title>" ("✕ Passed" or "✓ Applied" to match), an input "Why? (optional,
-   helps the next search)" (max 140) with a "Save" button, and two quiet text buttons "Not now" and "Don't ask
-   again". The note row is hidden meanwhile.
-2. After a swipe with a note: the box shows "Note saved: <note>" instead, and hides after 4 seconds.
-3. Save (or Enter) writes `note` to that job and shows "Note saved: <note>" for 4 seconds. An empty answer just
-   closes the strip. If the write fails: "Couldn't save the note. Try again from ♥."
-4. An answer typed but not saved still counts when the next swipe happens.
-5. "Not now" closes it. "Don't ask again" closes it and writes `askWhyAfterSwipe: false`.
-6. Asking off and no note: no strip.
+It sits above the card, between the counts line and the stage, and asks only after a pass.
+
+1. After a pass (✕, left swipe or left arrow key) without a note, when asking is on: a bordered box (card
+   background, 1 px border, radius 14, padding 12, 12 px above the stage) with a head line, an input with a "Save"
+   button, and two quiet text buttons "Not now" and "Don't ask again".
+   - Head line (13 px, text colour, line height 1.4): "✕ Why did you pass on **<job title>** at <company>?" The
+     title is bold. Leave out " at <company>" when the company is missing; use "this job" when the title is
+     missing.
+   - Input placeholder: "Your reason (optional)" (max 140).
+   - "Not now" and "Don't ask again" are 36 px tall.
+   - The note row under ✕ and ♥ is hidden meanwhile and comes back after Save, "Not now", "Don't ask again", undo
+     or the next swipe.
+2. After a like (♥) or "✓ Already applied": no question. The next card comes straight up.
+3. Receipt: after Save (or Enter), and after any swipe (pass, like or applied) whose note was typed in the note row
+   beforehand, the box shows only "Note saved for **<job title>**: <note>" (no question, no input) for 4 seconds,
+   then hides. The title is bold.
+4. Save (or Enter) writes `note` to that job and shows the receipt. An empty answer just closes the strip. If the
+   write fails: "Couldn't save the note. Try again from ♥."
+5. An answer typed but not saved still counts when the next swipe happens.
+6. "Not now" closes it. "Don't ask again" closes it and writes `askWhyAfterSwipe: false`.
+7. Asking off and no note: no strip.
 
 ### Saved jobs
 
@@ -349,12 +360,19 @@ Check each item in the HTML before publishing:
 - [ ] Every text in quotes in this spec appears word for word.
 - [ ] Swipe: drag thresholds 80 px (stamps) and 110 px (swipe), arrow keys, buttons, "Already applied", undo.
 - [ ] A note typed before a swipe is saved with that job, and the input is empty for the next card.
-- [ ] "Why?" strip: shows after a swipe, saves, "Not now", "Don't ask again", the 4-second close.
+- [ ] "Why?" strip: sits above the card; shows only after a pass, never after ♥ or "Already applied"; the question
+      names the job ("Why did you pass on <title> at <company>?"); saves, "Not now", "Don't ask again"; the receipt
+      "Note saved for <title>: <note>" (also after a swipe with a typed note) closes after 4 seconds.
+- [ ] No subline under the title; the top bar is one centred row.
+- [ ] The links read "View job ad ↗" (card footer, Applied and Passed); Interested keeps "Apply ↗".
+- [ ] At 360 px wide, "✓ Already applied" and "View job ad ↗" fit side by side inside the card.
 - [ ] Saved jobs: three tabs, each card type, every CV row state, note edit, pass with a reason, both "Move to
       interested" actions, the empty texts.
 - [ ] CV viewer: pdf.js with the verified worker, the simple-preview fallback, the missing-file and network texts,
       the focus trap, Escape, and focus returning to "Open CV".
 - [ ] Downloads through the `downloads` capability, with the browser-link fallback.
-- [ ] Preferences: brief save, the "why?" checkbox, the schedule rows with "Board version" 0.4.0.
-- [ ] Every control is at least 44 px tall except the small text buttons (Undo, Back, Open CV, tabs).
+- [ ] Preferences: brief save, the "Ask why when I pass on a job" checkbox, the schedule rows with "Board version" 0.5.0.
+- [ ] Every control is at least 44 px tall except the small text buttons (Undo, Back, Open CV, tabs, the strip's "Not now" and
+      "Don't ask again").
+- [ ] While the strip asks, ✕ and ♥ are fully on screen at 390 × 844.
 - [ ] Looks like the screenshots in `board-screens/` in light and dark at 390 px wide, with no sideways scrolling.

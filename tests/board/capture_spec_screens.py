@@ -52,7 +52,7 @@ def main():
             shot(page, f"tab-interested-{scheme}")
         page = open_board(pw, "light", pdf, pdfjs)
         page.wait_for_selector("#cardEl")
-        page.click("#btnLike"); page.wait_for_selector("#whyStrip:not([hidden])")
+        page.click("#btnPass"); page.wait_for_selector("#whyStrip:not([hidden])")
         shot(page, "swipe-why-strip-light")
         click(page, "#btnShowLiked"); page.wait_for_selector(".likedCard"); click(page, "#tabApplied"); page.wait_for_selector(".likedCard:has-text('Applied Inc')")
         shot(page, "tab-applied-light")
