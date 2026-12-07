@@ -342,23 +342,34 @@ class BoardViewerTest(unittest.TestCase):
         page.click("#btnPass")
         page.wait_for_function("document.getElementById('whyStrip') && !document.getElementById('whyStrip').hidden")
         self.assertEqual(self.stored(page, "jobs/p1")["note"], "too junior")
-        self.assertIn("Note saved: too junior", page.inner_text("#whyStrip"))
+        self.assertIn("Note saved for Senior Product Manager: too junior", page.inner_text("#whyStrip"))
+        self.assertNotIn("Why did you pass", page.inner_text("#whyStrip"))
         self.assertTrue(page.is_hidden("#whyInput"))
         self.assertEqual(page.input_value("#noteInput"), "")  # the next card starts with an empty box
 
     def test_after_swiping_it_asks_why_for_that_job(self):
         page, _ = self.open_board()
-        page.click("#btnLike")
+        page.click("#btnPass")
         page.wait_for_selector("#whyInput", state="visible")
         strip = page.inner_text("#whyStrip")
-        self.assertIn("Interested", strip)
-        self.assertIn("Senior Product Manager", strip)
+        self.assertIn("Why did you pass on Senior Product Manager at Example Corp?", strip)
+        above = page.evaluate("document.getElementById('whyStrip').getBoundingClientRect().bottom <= document.getElementById('stage').getBoundingClientRect().top")
+        self.assertTrue(above)  # the question sits above the card
+        self.assertTrue(page.is_hidden("#noteInput"))
         page.fill("#whyInput", "great team")
         page.press("#whyInput", "Enter")
-        page.wait_for_function("document.getElementById('whyStrip').textContent.includes('Note saved: great team')")
+        page.wait_for_function("document.getElementById('whyStrip').textContent.includes('Note saved for Senior Product Manager: great team')")
         self.assertEqual(self.stored(page, "jobs/p1")["note"], "great team")
         self.assertNotIn("note", self.stored(page, "jobs/p2"))
         page.screenshot(path=str(OUT / "notes-after-swipe.png"))
+
+    def test_a_like_is_not_asked_about(self):
+        page, _ = self.open_board()
+        page.click("#btnLike")
+        page.wait_for_timeout(500)
+        self.assertTrue(page.is_hidden("#whyStrip"))
+        self.assertTrue(page.is_visible("#noteInput"))
+        self.assertIn("Example Corp", page.inner_text("#stage"))  # the next card is already up
 
     def test_dont_ask_again_and_turn_it_back_on(self):
         page, _ = self.open_board()
@@ -401,7 +412,7 @@ class BoardViewerTest(unittest.TestCase):
         foot = page.locator("#cardEl .cardFoot")
         applied, posting = foot.locator("#btnApplied"), foot.locator("a.postingBtn")
         self.assertEqual(applied.inner_text(), "✓ Already applied")
-        self.assertIn("View full posting", posting.inner_text())
+        self.assertIn("View job ad", posting.inner_text())
         a, b = applied.bounding_box(), posting.bounding_box()
         self.assertLess(a["x"], b["x"])  # applied on the left, posting on the right
         self.assertGreaterEqual(min(a["height"], b["height"]), 44)
@@ -411,7 +422,8 @@ class BoardViewerTest(unittest.TestCase):
         self.assertEqual(bg, accent)
         applied.click()
         page.wait_for_function("window.__fakeStore.jobs.p1.status === 'applied'")
-        self.assertIn("Applied", page.inner_text("#whyStrip"))
+        page.wait_for_timeout(500)
+        self.assertTrue(page.is_hidden("#whyStrip"))  # no question after "Already applied"
         page.screenshot(path=str(OUT / "card-footer.png"))
 
     def test_applied_tab_lists_applied_jobs(self):

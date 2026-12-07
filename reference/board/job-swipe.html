@@ -30,10 +30,9 @@ body{
   padding:24px 16px 48px; min-height:100vh;
 }
 .wrap{max-width:460px; margin:0 auto;}
-.topbar{display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:2px;}
+.topbar{display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:18px;}
 .topBtns{display:flex; gap:8px; flex:none;}
-h1{font-size:19px; margin:0 0 2px; letter-spacing:-.01em;}
-.sub{color:var(--sub); font-size:13px; margin:0 0 20px; line-height:1.45;}
+h1{font-size:19px; margin:0; letter-spacing:-.01em;}
 .pillBtn{
   flex:none; border:1px solid var(--border); background:var(--card); color:var(--text);
   border-radius:999px; padding:8px 12px; font-size:12.5px; font-weight:600; cursor:pointer; min-height:44px;
@@ -68,8 +67,8 @@ h1{font-size:19px; margin:0 0 2px; letter-spacing:-.01em;}
 .tags{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:4px;}
 .tag{font-size:12px; background:var(--chip-bg); color:var(--sub); padding:4px 9px; border-radius:999px;}
 .cardFoot{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:10px;}
-.appliedBtn{min-height:44px; border:1px solid var(--border); background:var(--chip-bg); color:var(--text); border-radius:10px; padding:0 14px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit; white-space:nowrap;}
-.postingBtn{min-height:44px; display:inline-flex; align-items:center; background:var(--accent); color:#fff; border-radius:10px; padding:0 14px; font-size:13px; font-weight:700; text-decoration:none; white-space:nowrap;}
+.appliedBtn{min-height:44px; border:1px solid var(--border); background:var(--chip-bg); color:var(--text); border-radius:10px; padding:0 12px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit; white-space:nowrap;}
+.postingBtn{min-height:44px; display:inline-flex; align-items:center; background:var(--accent); color:#fff; border-radius:10px; padding:0 12px; font-size:13px; font-weight:700; text-decoration:none; white-space:nowrap;}
 .appliedBtn:focus-visible,.postingBtn:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
 .empty{display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; text-align:center; color:var(--sub); gap:8px; padding:0 20px; line-height:1.5;}
 .empty .big{font-size:34px;}
@@ -84,15 +83,17 @@ button.round:disabled{opacity:.4; cursor:default;}
 button.round:focus-visible,.pillBtn:focus-visible,.undoBtn:focus-visible,.cvBar button:focus-visible,.cvOpen:focus-visible,.cvDl:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
 .note-row{display:flex; flex-direction:column; gap:4px; margin-bottom:16px;}
 .noteHint{font-size:12px; color:var(--sub); padding-left:2px;}
-.whyStrip{border:1px solid var(--border); background:var(--card); border-radius:14px; padding:12px; margin-bottom:16px;}
-.whyHead{font-size:12.5px; color:var(--sub); margin-bottom:8px;}
-.whyHead b{color:var(--text); font-weight:600;}
+.whyStrip{border:1px solid var(--border); background:var(--card); border-radius:14px; padding:12px; margin-bottom:12px;}
+.whyHead{font-size:13px; line-height:1.4; color:var(--text); margin-bottom:8px;}
+.whyHead b{font-weight:700;}
 .whyRow{display:flex; gap:8px;}
 .whyRow button{min-height:44px; border:none; background:var(--chip-bg); color:var(--text); border-radius:10px; padding:0 14px; font-size:13px; cursor:pointer; font-family:inherit;}
 .whyDone{font-size:13px; color:var(--text); line-height:1.45;}
+.whyDone b{font-weight:700;}
 .whyActions{display:flex; gap:18px;}
 .linkBtn{min-height:44px; border:none; background:none; color:var(--accent); font-size:12.5px; font-weight:600; cursor:pointer; padding:0; font-family:inherit;}
 .linkBtn.quiet{color:var(--sub); font-weight:500;}
+.whyActions .linkBtn{min-height:36px;}
 .linkBtn:focus-visible,.whyRow button:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
 .noteBox{display:flex; align-items:flex-start; gap:4px; background:var(--chip-bg); border-radius:10px; padding:0 0 0 12px; margin-bottom:10px; font-size:12.5px; color:var(--sub); line-height:1.45;}
 .noteBox .noteText{flex:1; min-width:0; padding:12px 0; overflow-wrap:anywhere;}
@@ -178,10 +179,7 @@ button.round:focus-visible,.pillBtn:focus-visible,.undoBtn:focus-visible,.cvBar 
 
 <div class="wrap">
   <div class="topbar">
-    <div>
-      <h1 id="hello">Job Swipe</h1>
-      <p class="sub" id="subline">Swipe right on jobs you like, left on the rest. Your swipes teach the next search.</p>
-    </div>
+    <h1 id="hello">Job Swipe</h1>
     <div class="topBtns">
       <button class="pillBtn iconBtn" id="btnShowPrefs" title="What I'm looking for" aria-label="Preferences">⚙</button>
       <button class="pillBtn" id="btnShowLiked" title="Jobs you liked">♥ <span class="badge" id="likedBadge">0</span></button>
@@ -190,16 +188,16 @@ button.round:focus-visible,.pillBtn:focus-visible,.undoBtn:focus-visible,.cvBar 
 
   <div id="swipeView">
     <div class="counts"><span id="counts"></span><button class="undoBtn" id="btnUndo" hidden>↶ Undo</button></div>
+    <div class="whyStrip" id="whyStrip" hidden>
+      <div class="whyHead" id="whyHead"></div>
+      <div class="whyRow" id="whyAsk"><input id="whyInput" aria-label="Your reason" placeholder="Your reason (optional, helps the next search)" maxlength="140" /><button id="whySave">Save</button></div>
+      <div class="whyDone" id="whyDone" role="status" aria-live="polite"></div>
+      <div class="whyActions" id="whyActions"><button class="linkBtn quiet" id="whyLater">Not now</button><button class="linkBtn quiet" id="whyNever">Don't ask again</button></div>
+    </div>
     <div class="stage" id="stage"></div>
     <div class="controls" id="controls" hidden>
       <button class="round pass" id="btnPass" title="Not interested" aria-label="Not interested">✕</button>
       <button class="round like" id="btnLike" title="Interested" aria-label="Interested">♥</button>
-    </div>
-    <div class="whyStrip" id="whyStrip" hidden>
-      <div class="whyHead" id="whyHead"></div>
-      <div class="whyRow" id="whyAsk"><input id="whyInput" aria-label="Why? (optional)" placeholder="Why? (optional, helps the next search)" maxlength="140" /><button id="whySave">Save</button></div>
-      <div class="whyDone" id="whyDone" role="status" aria-live="polite"></div>
-      <div class="whyActions" id="whyActions"><button class="linkBtn quiet" id="whyLater">Not now</button><button class="linkBtn quiet" id="whyNever">Don't ask again</button></div>
     </div>
     <div class="note-row" id="noteRow" hidden>
       <input id="noteInput" aria-label="Why? (optional)" placeholder="Why? (optional)" maxlength="140" />
@@ -235,7 +233,7 @@ button.round:focus-visible,.pillBtn:focus-visible,.undoBtn:focus-visible,.cvBar 
     <div class="prefsBox">
       <h3>Swipe notes</h3>
       <p>A short "why" is the strongest hint for the next search. You can always type one before you swipe.</p>
-      <label class="askWhy"><input type="checkbox" id="askWhyToggle" /> Ask "why?" after each swipe</label>
+      <label class="askWhy"><input type="checkbox" id="askWhyToggle" /> Ask why when I pass on a job</label>
     </div>
     <div class="prefsBox" id="scheduleBox">
       <h3>Schedule</h3>
@@ -257,13 +255,13 @@ button.round:focus-visible,.pillBtn:focus-visible,.undoBtn:focus-visible,.cvBar 
 </div>
 
 <script>
-const BOARD_VERSION = "0.4.0";  // the board spec version this reference board matches
+const BOARD_VERSION = "0.5.0";  // the board spec version this reference board matches
 let db = null;
 let profile = {};       // profile/me: {name, brief, searchSchedule, cvEnabled, cvSchedule, ...}
 let pending = [];       // [{id, data}]
 let current = null;
 let lastSwipe = null;   // {id, data} — for undo
-let whyTarget = null;   // {id, title, status}: the job the "why?" strip is about
+let whyTarget = null;   // {id, title, company, status}: the job the "why?" strip is about
 let whyTimer = null;
 
 const $ = id => document.getElementById(id);
@@ -282,9 +280,6 @@ function searchWhen(){ return profile.searchSchedule || "at the next search"; }
 function applyProfile(){
   const first = (profile.name || "").trim().split(/\s+/)[0];
   $("hello").textContent = first ? "Job Swipe · " + first : "Job Swipe";
-  let s = "Right = interested, left = pass. New jobs arrive " + searchWhen() + ".";
-  if(profile.cvEnabled) s += " Liked jobs get a tailored CV " + (profile.cvSchedule || "at the next CV run") + ".";
-  $("subline").textContent = s;
 }
 
 function renderEmpty(msg){
@@ -308,7 +303,7 @@ function renderCard(job){
       '<div class="tags">' + tags + '</div>' +
       '<div class="cardFoot">' +
         '<button class="appliedBtn" id="btnApplied" title="You applied to this job elsewhere">✓ Already applied</button>' +
-        (url ? '<a class="postingBtn" href="' + esc(url) + '" target="_blank" rel="noopener">View full posting ↗</a>' : "") +
+        (url ? '<a class="postingBtn" href="' + esc(url) + '" target="_blank" rel="noopener">View job ad ↗</a>' : "") +
       '</div>' +
     '</div>';
   controls.hidden = false; noteRow.hidden = whyAsking();
@@ -403,7 +398,6 @@ $("btnPass").addEventListener("click", () => doSwipe("disliked"));
 stage.addEventListener("click", e => { if(e.target.closest("#btnApplied")) doSwipe("applied"); });  // the button is redrawn with each card
 $("btnUndo").addEventListener("click", undo);
 // ---------- "Why?" after a swipe ----------
-const SWIPE_LABEL = {liked: "♥ Interested", disliked: "✕ Passed", applied: "✓ Applied"};
 function askWhyEnabled(){ return profile.askWhyAfterSwipe !== false; }
 function whyAsking(){ return !$("whyStrip").hidden && !$("whyAsk").hidden; }
 function hideWhy(){
@@ -413,17 +407,17 @@ function hideWhy(){
 }
 function showWhy(job, status, note){
   clearTimeout(whyTimer);
-  if(!note && !askWhyEnabled()){ hideWhy(); return; }
-  whyTarget = {id: job.id, title: job.data.title || "this job", status};
-  $("whyHead").innerHTML = '<b>' + esc(SWIPE_LABEL[status] || "Saved") + '</b> · ' + esc(whyTarget.title);
+  if(!note && (status !== "disliked" || !askWhyEnabled())){ hideWhy(); return; }  // only a pass is asked about
+  whyTarget = {id: job.id, title: job.data.title || "this job", company: job.data.company || "", status};
+  $("whyHead").innerHTML = "✕ Why did you pass on <b>" + esc(whyTarget.title) + "</b>" + (whyTarget.company ? " at " + esc(whyTarget.company) : "") + "?";
   $("whyStrip").hidden = false;
   if(note){ whyDone(note); return; }
-  $("whyAsk").hidden = false; $("whyActions").hidden = false; $("whyDone").textContent = "";
+  $("whyHead").hidden = false; $("whyAsk").hidden = false; $("whyActions").hidden = false; $("whyDone").textContent = "";
   $("whyInput").value = ""; noteRow.hidden = true;
 }
 function whyDone(note){
-  $("whyAsk").hidden = true; $("whyActions").hidden = true;
-  $("whyDone").textContent = "Note saved: " + note;
+  $("whyHead").hidden = true; $("whyAsk").hidden = true; $("whyActions").hidden = true;
+  $("whyDone").innerHTML = "Note saved for <b>" + esc(whyTarget ? whyTarget.title : "this job") + "</b>: " + esc(note);
   noteRow.hidden = controls.hidden;
   whyTimer = setTimeout(hideWhy, 4000);
 }
@@ -529,7 +523,7 @@ function renderAppliedCard(job){
       noteBlock(d, id) +
       '<div class="likedActions">' +
         '<button class="restoreBtn" data-action="unapply" data-id="' + id + '">♥ Move to interested</button>' +
-        (url ? '<a class="applyBtn" href="' + esc(url) + '" target="_blank" rel="noopener">View posting ↗</a>' : '<span class="applyBtn disabled">No link saved</span>') +
+        (url ? '<a class="applyBtn" href="' + esc(url) + '" target="_blank" rel="noopener">View job ad ↗</a>' : '<span class="applyBtn disabled">No link saved</span>') +
       '</div>' +
     '</div>';
 }
@@ -543,7 +537,7 @@ function renderPassedCard(job){
       noteBlock(d, id) +
       '<div class="likedActions">' +
         '<button class="restoreBtn" data-action="restore" data-id="' + id + '">♥ Move to interested</button>' +
-        (url ? '<a class="applyBtn" href="' + esc(url) + '" target="_blank" rel="noopener">View posting ↗</a>' : '<span class="applyBtn disabled">No link saved</span>') +
+        (url ? '<a class="applyBtn" href="' + esc(url) + '" target="_blank" rel="noopener">View job ad ↗</a>' : '<span class="applyBtn disabled">No link saved</span>') +
       '</div>' +
     '</div>';
 }
