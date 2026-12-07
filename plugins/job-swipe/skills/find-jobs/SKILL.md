@@ -79,12 +79,21 @@ Keep a job only if ALL hold:
   gh_src, ref, source; no trailing slash). Compute it with a one-line script.
 - Add at most `maxNewPerRun` cards, best first. One `write_db` `batch` with `set` ops (50 writes max per batch), collection `jobs`:
   ```
-  title, company, location, url, source ("hiring.cafe" | "web"), remote (true/false),
-  blurb (2–4 sentences: what the job is, team, stack/domain, anything notable like salary),
-  matchReason (1–2 sentences: why it fits THIS person's brief — be concrete),
-  tags (3–6 short tags: role family, city, Remote, Startup/Enterprise, industry, "Unverified" if so),
+  title (cleaned, not reworded: remove gender tags like "(m/w/d)", "(f/m/x)", "(all genders)", location or remote
+         suffixes already on the meta line ("– Berlin", "| Remote"), requisition codes and trailing separators;
+         then at most 60 characters, cut at a word boundary),
+  company, location, url, source ("hiring.cafe" | "web"), remote (true/false),
+  blurb (at most 35 words: what the job is, team, stack/domain, anything notable like salary),
+  matchReason (one sentence, at most 20 words: why it fits THIS person's brief, concrete),
+  tags (3–4 tags, each at most 15 characters: role family, city, Remote, Startup/Enterprise, industry;
+        "Unverified", when it applies, counts as one of the 4),
   postedDate (as shown, if known), addedDate (ISO now), status "pending"
   ```
+- Check the limits before the write: with a quick throwaway script (as for the doc id), count the words in blurb
+  and matchReason, the characters in title and in each tag, and the number of tags. Rewrite any field over its
+  limit once; if it is still over, cut it at the last whole word that fits (for tags, drop the least useful one).
+  Never write a job over the limits: the swipe card has a fixed height, and longer text pushes its buttons over
+  the ✕ and ♥ buttons.
 - Write blurb, matchReason and tags in the profile's `language`.
 
 ## 7. Remember clear patterns
