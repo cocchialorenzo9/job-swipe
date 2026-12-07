@@ -282,7 +282,7 @@ It sits above the card, between the counts line and the stage, and asks only aft
    - Head line (13 px, text colour, line height 1.4): "✕ Why did you pass on **<job title>** at <company>?" The
      title is bold. Leave out " at <company>" when the company is missing; use "this job" when the title is
      missing.
-   - Input placeholder: "Your reason (optional, helps the next search)" (max 140).
+   - Input placeholder: "Your reason (optional)" (max 140).
    - "Not now" and "Don't ask again" are 36 px tall.
    - The note row under ✕ and ♥ is hidden meanwhile and comes back after Save, "Not now", "Don't ask again", undo
      or the next swipe.
