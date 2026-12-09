@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.1
+
+- Wording only: the board design and the changelog no longer name the plugin's picture files. The board
+  screenshots and the icon are unchanged.
+
 ## 0.6.0
 
 CVs now open in your own PDF app, and the board loads nothing from outside your Claude account.
@@ -73,7 +78,7 @@ The plugin now ships only instructions and pictures, no code, so it can be liste
 
 ## 0.3.1
 
-- **Icon**: the plugin now ships a listing icon (`.claude-plugin/icon.png`, 1024 × 1024 PNG): a job card mid-swipe with a red heart badge.
+- **Icon**: the plugin now ships a listing icon (1024 × 1024): a job card mid-swipe with a red heart badge.
 
 ## 0.3.0
 

@@ -1,6 +1,6 @@
 # Board spec
 
-**Board spec version: 0.6.0.** This file describes a Job Swipe board completely: what it shows, what it looks like,
+**Board spec version: 0.6.1.** This file describes a Job Swipe board completely: what it shows, what it looks like,
 what it stores and how it behaves. `/job-swipe-configure` builds each person's board from it. The screenshots in
 `board-screens/` show what a correct build looks like (phone width, 390 px). When this text and a screenshot
 disagree, this text is right.
@@ -12,7 +12,7 @@ disagree, this text is right.
 2. Write the board as **one HTML file** named `job-swipe.html` in the working directory: inline style and inline
    script, no build step, no frameworks, and no external files: nothing is loaded from outside the person's
    Claude account.
-3. Put `Board spec version: 0.6.0` (this file's version) into the page as the value shown in the preferences
+3. Put `Board spec version: 0.6.1` (this file's version) into the page as the value shown in the preferences
    screen's "Board version" row.
 4. Go through the [acceptance checklist](#acceptance-checklist). Fix every item that fails before you publish.
 5. Look at your build next to the screenshots in `board-screens/`, in light and dark. Same layout, spacing,
@@ -142,7 +142,7 @@ which opens it in its own PDF app.
 - The bar is one row, its items vertically centred, with 18 px below it. The schedule is not shown here: it is in
   Preferences and in the "all caught up" text.
 
-### Swipe view — `swipe-card-*.png`, `swipe-why-strip-light.png`, `swipe-empty-light.png`
+### Swipe view
 
 From top to bottom:
 1. Counts line: "<n> to review" on the left; on the right a small accent text button "↶ Undo", hidden until the
@@ -168,7 +168,7 @@ Empty states replace the card and hide the buttons and note row, centred in sub 
 - Storage unavailable: "Can't reach this board's storage in this view." / "Open it from your Claude account."
 - Not set up (no `brief` and no `name`): "This board isn't set up yet." / "Ask Claude: “configure Job Swipe”."
 
-### Saved jobs — `tab-interested-*.png`, `tab-applied-light.png`, `tab-passed-light.png`
+### Saved jobs
 
 1. Header row: "← Back" (accent text button) and a 16 px heading: "Jobs you're interested in", "Jobs you applied
    to" or "Jobs you passed on", following the tab.
@@ -207,7 +207,7 @@ Empty tabs, centred, 34 px symbol above:
 - Applied ✓: "No applied jobs yet." / "Tap “✓ Already applied” on a card, or “Mark applied” on a job you liked."
 - Passed ✕: "No passed jobs." / "Jobs you swipe left on show up here, in case you change your mind."
 
-### Preferences — `preferences-light.png`
+### Preferences
 
 "← Back" and the heading "What I'm looking for", then three boxes:
 1. **Search brief**: text "The search reads this every time it runs. Change anything in your own words: roles,
@@ -251,7 +251,7 @@ A card that fails to render is skipped, and the next one is shown.
    of the pile, hides "Undo" and the "why?" strip. Only the last swipe can be undone.
 6. Enter in the note input never submits or swipes.
 
-### The "why?" strip — `swipe-why-strip-light.png`
+### The "why?" strip
 
 It sits above the card, between the counts line and the stage, and asks only after a pass.
 
@@ -338,7 +338,7 @@ Check each item in the HTML before publishing:
       interested" actions, the empty texts.
 - [ ] "Save CV" through the `downloads` capability, with the browser-link fallback, and the three failure lines
       (a network error is never called a deletion).
-- [ ] Preferences: brief save, the "Ask why when I pass on a job" checkbox, the schedule rows with "Board version" 0.6.0.
+- [ ] Preferences: brief save, the "Ask why when I pass on a job" checkbox, the schedule rows with "Board version" 0.6.1.
 - [ ] Every control is at least 44 px tall except the small text buttons (Undo, Back, Save CV, tabs, the strip's "Not now" and
       "Don't ask again").
 - [ ] While the strip asks, ✕ and ♥ are fully on screen at 390 × 844.
