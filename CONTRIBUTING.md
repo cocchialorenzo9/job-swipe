@@ -14,11 +14,12 @@ marketplace.json ─► plugins/job-swipe (installed in the Claude app)
                        └─ references/board-spec.md     the board's design; Claude builds each board from it
 
 reference/ (never shipped)
-                       ├─ board/job-swipe.html         the reference board: what the spec and its screenshots show
+                       ├─ board/job-swipe.html         the reference board: what the spec describes
+                       ├─ board/screens/               screenshots of the reference board, for contributors
                        └─ cv/build.py                  the reference CV builder: what cv-build.md describes
 ```
 
-The plugin folder ships only Markdown, text, JSON, YAML and images: the Claude plugin directory refuses code from
+The plugin folder ships only Markdown, text, JSON and YAML, no images: the Claude plugin directory refuses code from
 publishers that aren't Verified organizations (see `docs/adr/0001-markdown-only-plugin.md`). A test fails if any
 other file type lands under `plugins/`. Code that helps build or check the plugin goes in `reference/` or `tests/`.
 
@@ -63,7 +64,9 @@ python3 -m unittest tests.board.test_board_visual
 ```
 
 Screenshots land in `tests/board/out/`. The spec's own screenshots come from
-`python3 tests/board/capture_spec_screens.py`, which writes `plugins/job-swipe/references/board-screens/`.
+`python3 tests/board/capture_spec_screens.py`, which writes `reference/board/screens/`. They stay outside the
+plugin: the plugin ships no images. The listing icon is kept at `reference/plugin-icon.png` until it's
+needed again.
 The board must load nothing from outside its own origin: the browser tests fail on any outside request, and
 `tests/test_repo_consistency.py` checks the HTML and the spec.
 
@@ -90,7 +93,7 @@ Your real board and scheduled tasks keep running the plugin you installed from t
   reads that entry to them.
 - Before a release that touches the board spec or `cv-build.md`, build from them by hand: run
   `/job-swipe-configure` on a throwaway test board (example persona) and compare its screenshots with
-  `board-screens/` side by side, light and dark; and make one tailored CV for the example job spec. Do the board
+  `reference/board/screens/` side by side, light and dark; and make one tailored CV for the example job spec. Do the board
   build two or three times, since builds vary.
 
 ### Rolling back

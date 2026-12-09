@@ -1,9 +1,7 @@
 # Board spec
 
-**Board spec version: 0.6.1.** This file describes a Job Swipe board completely: what it shows, what it looks like,
-what it stores and how it behaves. `/job-swipe-configure` builds each person's board from it. The screenshots in
-`board-screens/` show what a correct build looks like (phone width, 390 px). When this text and a screenshot
-disagree, this text is right.
+**Board spec version: 0.6.2.** This file describes a Job Swipe board completely: what it shows, what it looks like,
+what it stores and how it behaves. `/job-swipe-configure` builds each person's board from it.
 
 ## How to build a board
 
@@ -12,11 +10,12 @@ disagree, this text is right.
 2. Write the board as **one HTML file** named `job-swipe.html` in the working directory: inline style and inline
    script, no build step, no frameworks, and no external files: nothing is loaded from outside the person's
    Claude account.
-3. Put `Board spec version: 0.6.1` (this file's version) into the page as the value shown in the preferences
+3. Put `Board spec version: 0.6.2` (this file's version) into the page as the value shown in the preferences
    screen's "Board version" row.
 4. Go through the [acceptance checklist](#acceptance-checklist). Fix every item that fails before you publish.
-5. Look at your build next to the screenshots in `board-screens/`, in light and dark. Same layout, spacing,
-   colours and text. Small differences in font rendering are fine, missing or moved parts are not.
+5. Look at your build at phone width (390 px), in light and dark, and check it against the "Look" and "Screens"
+   sections of this spec: layout, spacing, colours and text. Small differences in font rendering are fine,
+   missing or moved parts are not.
 6. Publish with the Artifact tool: `icon` "briefcase", `description` "My job feed: swipe right on jobs I like.",
    `capabilities` `{"db": {}, "assets": {}, "downloads": true}`.
 
@@ -101,6 +100,8 @@ Define these once and use only them. Dark values apply when the system is dark, 
   "Don't ask again" (36 px tall, so ✕ and ♥ stay on screen while the strip asks).
 - Focus: a 2 px accent outline, 2 px offset, on every button, link and tab when focused by keyboard.
 - Disabled buttons: 40–60% opacity, default cursor.
+- Text inputs (note row, "why?" strip, note edit and pass rows): card background, 1 px border, radius 10, padding
+  9×11, 13 px text colour; they fill the width their row leaves free.
 
 | Element | Size and weight | Colour | Other |
 |---|---|---|---|
@@ -113,7 +114,7 @@ Define these once and use only them. Dark values apply when the system is dark, 
 | "Why it matched" box | 12.5 px | sub, label bold in text | chip-bg, radius 10, padding 10×12 |
 | Tag | 12 px | sub on chip-bg | Pill, padding 4×9, 6 px gaps |
 | Counts line ("2 to review") | 12 px, number bold in text | sub | 18 px below |
-| Stats rows | 12.5 px | sub, numbers bold | Top border, 14 px padding above |
+| Stats rows | 12.5 px | sub, numbers bold | Label left, count right; top border, 14 px padding above |
 
 ### Shapes
 
@@ -121,7 +122,7 @@ Define these once and use only them. Dark values apply when the system is dark, 
 |---|---|
 | Swipe card | Radius 20, 1 px border, shadow, padding 22; fills a 480 px tall stage |
 | List cards (tabs) | Radius 16, 1 px border, shadow, padding 16, 12 px apart |
-| Preference boxes | Radius 16, 1 px border, padding 16, 14 px apart |
+| Preference boxes | Radius 16, 1 px border, card background, padding 16, 14 px apart; heading 14 px bold in text, 6 px below; helper text 12.5 px sub, line height 1.45, 10 px below |
 | ♥ count pill | Fully round, 1 px border, card background, 44 px tall, padding 8×12, 12.5 px semibold |
 | ⚙ button | A 44 × 44 px circle (no padding), 1 px border, card background, the gear 20 px and centred; the same height as the ♥ pill |
 | Like / pass buttons | 56 px circles, 1 px border, card background, soft shadow, 22 px symbol in like / pass colour, 16 px apart, centred |
@@ -148,7 +149,8 @@ From top to bottom:
 1. Counts line: "<n> to review" on the left; on the right a small accent text button "↶ Undo", hidden until the
    first swipe.
 2. The "why?" strip, only after a pass (see behaviour), 12 px above the stage.
-3. The stage with the top pending job's card:
+3. The stage with the top pending job's card. The card is a column: the blurb takes the free height (and scrolls
+   inside if long), so the tags and footer always sit at the bottom of the card.
    - Company ("Unknown company" if missing), title ("Untitled role"), meta line, blurb.
    - "**Why it matched:** …" box, only when `matchReason` is set.
    - Tags.
@@ -261,8 +263,11 @@ It sits above the card, between the counts line and the stage, and asks only aft
    - Head line (13 px, text colour, line height 1.4): "✕ Why did you pass on **<job title>** at <company>?" The
      title is bold. Leave out " at <company>" when the company is missing; use "this job" when the title is
      missing.
+   - Under the head line, one row with 8 px gaps: the input, filling the width, then "Save", a quiet button
+     (chip-bg, text colour, no border, 44 px tall, 13 px, padding 0×14; not accent).
    - Input placeholder: "Your reason (optional)" (max 140).
-   - "Not now" and "Don't ask again" are 36 px tall.
+   - Under that row, side by side 18 px apart: "Not now" and "Don't ask again", plain 12.5 px sub-colour text with
+     no background or border, 36 px tall.
    - The note row under ✕ and ♥ is hidden meanwhile and comes back after Save, "Not now", "Don't ask again", undo
      or the next swipe.
 2. After a like (♥) or "✓ Already applied": no question. The next card comes straight up.
@@ -338,8 +343,8 @@ Check each item in the HTML before publishing:
       interested" actions, the empty texts.
 - [ ] "Save CV" through the `downloads` capability, with the browser-link fallback, and the three failure lines
       (a network error is never called a deletion).
-- [ ] Preferences: brief save, the "Ask why when I pass on a job" checkbox, the schedule rows with "Board version" 0.6.1.
+- [ ] Preferences: brief save, the "Ask why when I pass on a job" checkbox, the schedule rows with "Board version" 0.6.2.
 - [ ] Every control is at least 44 px tall except the small text buttons (Undo, Back, Save CV, tabs, the strip's "Not now" and
       "Don't ask again").
 - [ ] While the strip asks, ✕ and ♥ are fully on screen at 390 × 844.
-- [ ] Looks like the screenshots in `board-screens/` in light and dark at 390 px wide, with no sideways scrolling.
+- [ ] Matches this spec in light and dark at 390 px wide, with no sideways scrolling.

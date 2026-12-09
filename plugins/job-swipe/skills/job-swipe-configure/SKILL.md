@@ -15,8 +15,7 @@ Files (paths relative to this SKILL.md):
 - `references/brief-template.md` — the search brief format.
 - `references/task-prompts.md` — the scheduled-task prompts.
 - `../../references/board-data.md` — which tools touch the board, and how to handle a refused write.
-- `../../references/board-spec.md` — how to build the board page, with screenshots in
-  `../../references/board-screens/`. Its "Board spec version" is the board version.
+- `../../references/board-spec.md` — how to build the board page. Its "Board spec version" is the board version.
 - `../../CHANGELOG.md` — what changed in each version (for offering a board rebuild).
 - `../../.claude-plugin/plugin.json` — the kit's `version` (stamped as `kitVersion`).
 - `../tailor-cvs/references/cv-build.md` — how to build a CV; `../tailor-cvs/examples/master_cv.example.yaml`
@@ -75,7 +74,7 @@ Ask: "Shall I build it like this?" Build nothing until they say yes. Changes →
 ## 4. Build
 
 1. **Board** (skip if reusing an empty one): build the board page from `../../references/board-spec.md`,
-   following its "How to build a board" steps: the acceptance checklist and the screenshot comparison come before
+   following its "How to build a board" steps: the acceptance checklist and the look check come before
    publishing. Publish it as the spec says. Keep the returned URL as BOARD_URL.
 2. **Profile**: `write_db` `set` collection `profile`, doc `me`:
    `name, timezone (IANA), language (of the brief), brief (text of brief.md), pickiness ("open" | "selective" |

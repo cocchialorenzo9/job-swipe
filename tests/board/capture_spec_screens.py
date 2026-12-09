@@ -1,4 +1,4 @@
-"""Screenshots of the reference board for the board spec (plugins/job-swipe/references/board-screens/).
+"""Screenshots of the reference board for the board spec (reference/board/screens/, not shipped).
 
 Uses the same fake storage and example data as test_board_visual.py. Run it again after any design change:
 
@@ -10,7 +10,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from test_board_visual import BOARD, DATA, FAKE_CLAUDE, ORIGIN, REPO, example_pdf  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
 
-OUT = REPO / "plugins/job-swipe/references/board-screens"
+OUT = REPO / "reference/board/screens"
 PHONE = {"viewport": {"width": 390, "height": 844}, "device_scale_factor": 2}
 
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.2
+
+- **The plugin no longer ships board screenshots.** Claude checks a new board against the written board design
+  only, which already describes every screen. Your board doesn't change, and there's nothing to rebuild.
+- **No listing icon for now.** The plugin ships no pictures at all.
+- The board design now spells out the few details only the screenshots showed: tags and buttons sit at the bottom
+  of the swipe card, the layout of the "why?" box, the preference box headings, the stats rows and text inputs.
+
 ## 0.6.1
 
 - Wording only: the board design and the changelog no longer name the plugin's picture files. The board
