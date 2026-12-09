@@ -1,8 +1,27 @@
 # Changelog
 
+## 0.6.0
+
+CVs now open in your own PDF app, and the board loads nothing from outside your Claude account.
+
+- **"⤓ Save CV" replaces "Open CV" and "⤓ Download".** One button saves the PDF, and your phone or computer opens it
+  in its own PDF app. The viewer inside the board, and the pdf.js library it loaded from cdnjs, are gone, so the
+  board no longer loads anything from outside your Claude account.
+- **Clearer messages when a CV can't be saved.** A missing CV, a connection problem and a device that can't save
+  each get their own line under the CV, and a connection problem is never reported as a deleted CV (the old
+  download button said "CV not found" for both).
+- **A short README in the plugin**: what Job Swipe does, three things to try, what it needs and uses, and what to do
+  when something goes wrong.
+- **"Automatically approve" is your choice.** Setup now says that approving each scheduled run yourself is the
+  safest setting and that you can keep it. Claude never turns it on for you.
+- Wording only: older changelog entries no longer name package tools, and the check for outdated scheduled-task
+  prompts is described in plain words.
+- Boards made with an earlier version keep working, with their old viewer. Run `/job-swipe-configure` and accept
+  the rebuild to get the new CV button.
+
 ## 0.5.1
 
-- **Claude no longer installs anything.** The CV build used to install LaTeX and poppler with `apt` when they were
+- **Claude no longer installs anything.** The CV build used to install LaTeX and poppler itself when they were
   missing. Now it stops, says which tools are missing and links to their own install instructions (TeX Live,
   MacTeX, poppler). This keeps the plugin within the Claude plugin directory policy. Where those tools aren't
   available, scheduled CV builds fail and the notification says what's missing.
@@ -35,8 +54,8 @@ The plugin now ships only instructions and pictures, no code, so it can be liste
   `/job-swipe-configure`, Claude offers to rebuild yours, says what's new and what could go wrong, and keeps your
   jobs, swipes, notes, CVs and link.
 - **Tailored CVs** are now written by Claude directly from your CV details (`skills/tailor-cvs/references/cv-build.md`),
-  with the same look, page fitting and text check as before. Nothing is installed from PyPI any more; LaTeX and
-  poppler are still installed with `apt` where they're missing.
+  with the same look, page fitting and text check as before. The CV build no longer installs Python packages; it
+  still installed LaTeX and poppler where they were missing (until 0.5.1).
 - **Safer CV builds**: every piece of text is escaped, only a short list of LaTeX commands is allowed in the CV, and
   LaTeX runs with shell commands off and file access limited to the build folder.
 - **Scheduled tasks only use the installed plugin.** They no longer download Job Swipe from GitHub when the
@@ -46,7 +65,7 @@ The plugin now ships only instructions and pictures, no code, so it can be liste
 
 ## 0.3.3
 
-- **Privacy section**: the README now says that Job Swipe has no server and never reads your sign-ins or saved logins. It also lists what the CV builder may install (`jinja2` and `pyyaml` from PyPI, and LaTeX and poppler with `apt`), where the fallback venv lives, and that those services see only package names.
+- **Privacy section**: the README now says that Job Swipe has no server and never reads your sign-ins or saved logins. It also lists what the CV builder of that version installed and where, and that the services involved saw only package names.
 
 ## 0.3.2
 
@@ -60,7 +79,7 @@ The plugin now ships only instructions and pictures, no code, so it can be liste
 
 Open source and safer to share.
 
-- **License**: MIT. The interview adapts Matt Pocock's MIT-licensed `grilling` skill (see THIRD_PARTY_NOTICES.md).
+- **License**: MIT. The interview adapts Matt Pocock's MIT-licensed `grilling` skill (license text: https://github.com/cocchialorenzo9/job-swipe/blob/main/THIRD_PARTY_NOTICES.md).
 - **Web pages are treated as untrusted.** The search and the CV task ignore instructions hidden in job pages, skip
   postings that try to make them act, and tell you in the notification ("Skipped 1 posting that looked
   suspicious…"). Claude is told never to put your name, contact details or CV text into searches, links or forms,

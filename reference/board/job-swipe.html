@@ -80,7 +80,7 @@ button.round{
 button.round.pass{color:var(--pass);}
 button.round.like{color:var(--like);}
 button.round:disabled{opacity:.4; cursor:default;}
-button.round:focus-visible,.pillBtn:focus-visible,.undoBtn:focus-visible,.cvBar button:focus-visible,.cvOpen:focus-visible,.cvDl:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+button.round:focus-visible,.pillBtn:focus-visible,.undoBtn:focus-visible,.cvDl:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
 .note-row{display:flex; flex-direction:column; gap:4px; margin-bottom:16px;}
 .noteHint{font-size:12px; color:var(--sub); padding-left:2px;}
 .whyStrip{border:1px solid var(--border); background:var(--card); border-radius:14px; padding:12px; margin-bottom:12px;}
@@ -126,24 +126,10 @@ button.round:focus-visible,.pillBtn:focus-visible,.undoBtn:focus-visible,.cvBar 
 .cvRow.ready{background:var(--cv-bg); color:var(--cv-text);}
 .cvRow b{font-weight:700;}
 .cvBtns{display:flex; align-items:center; gap:8px;}
-.cvOpen{color:var(--cv-text); font-weight:700; background:none; border:none; padding:4px 0; font-size:12.5px; font-family:inherit; cursor:pointer;}
 .cvDl{background:var(--cv-text); color:var(--card); border:none; border-radius:8px; padding:6px 11px; font-size:12.5px; font-weight:700; font-family:inherit; cursor:pointer; white-space:nowrap;}
 .cvDl:disabled{opacity:.6; cursor:default;}
-.cvNote{font-size:12px; color:var(--sub); margin:-4px 0 10px; line-height:1.45;}
-.cvViewer{position:fixed; inset:0; z-index:50; background:rgba(0,0,0,.8); display:flex; flex-direction:column;}
-.cvViewer[hidden]{display:none!important;}
-.cvBar{display:flex; align-items:center; gap:8px; padding:10px 16px; background:var(--card); border-bottom:1px solid var(--border);}
-.cvBar .cvTitle{flex:1; min-width:0; font-size:13px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
-.cvBar button{min-height:44px; border:1px solid var(--border); background:var(--chip-bg); color:var(--text); border-radius:10px; padding:8px 12px; font-size:12.5px; font-weight:600; cursor:pointer; white-space:nowrap; font-family:inherit;}
-.cvBar button.primary{background:var(--accent); border-color:var(--accent); color:#fff;}
-.cvBar button:disabled{opacity:.5; cursor:default;}
-.cvBody{flex:1; overflow:auto; padding:16px; display:flex; flex-direction:column; align-items:center; gap:12px;}
-.cvBody canvas{width:100%; max-width:820px; height:auto; background:#fff; box-shadow:var(--shadow); border-radius:4px;}
-.cvBody iframe{width:100%; max-width:820px; flex:1; min-height:70vh; border:none; background:#fff; border-radius:4px;}
-.cvMsg{color:#fff; font-size:13px; text-align:center; padding:40px 16px;}
-.cvMsg:empty{display:none;}
-.cvNotice .cvOpen{min-height:44px;}
-.cvNotice{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; background:var(--card); color:var(--sub); font-size:12.5px; padding:8px 16px; border-bottom:1px solid var(--border);}
+.cvNote,.cvErr{font-size:12px; color:var(--sub); margin:-4px 0 10px; line-height:1.45;}
+.cvErr:empty{display:none;}
 .likedActions{display:flex; gap:8px; align-items:stretch; flex-wrap:wrap;}
 .applyBtn{flex:1; min-width:90px; text-align:center; background:var(--accent); color:#fff; text-decoration:none; font-weight:700; font-size:13px; padding:10px 0; border-radius:10px;}
 .applyBtn.disabled{background:var(--chip-bg); color:var(--sub); cursor:default;}
@@ -242,20 +228,10 @@ button.round:focus-visible,.pillBtn:focus-visible,.undoBtn:focus-visible,.cvBar 
     </div>
   </div>
 
-  <div class="cvViewer" id="cvViewer" hidden role="dialog" aria-modal="true" aria-label="Tailored CV">
-    <div class="cvBar">
-      <div class="cvTitle" id="cvTitle">CV</div>
-      <button class="primary" id="cvSave">Save PDF</button>
-      <button id="cvClose">Close</button>
-    </div>
-    <div class="cvNotice" id="cvNotice" hidden><span>Showing a simple preview on this device.</span><button class="cvOpen" id="cvFull">Open full PDF</button></div>
-    <div class="cvMsg" id="cvMsg" role="status" aria-live="polite"></div>
-    <div class="cvBody" id="cvBody"></div>
-  </div>
 </div>
 
 <script>
-const BOARD_VERSION = "0.5.1";  // the board spec version this reference board matches
+const BOARD_VERSION = "0.6.0";  // the board spec version this reference board matches
 let db = null;
 let profile = {};       // profile/me: {name, brief, searchSchedule, cvEnabled, cvSchedule, ...}
 let pending = [];       // [{id, data}]
@@ -471,8 +447,8 @@ function renderCvRow(d){
   const name = d.cvFileName || ("CV_" + (d.company || "job") + ".pdf");
   if(href){
     return '<div class="cvRow ready"><span><b>Tailored CV ready</b>' + (d.cvCreatedAt ? ' · ' + esc(fmtDay(d.cvCreatedAt)) : '') + '</span>' +
-      '<span class="cvBtns"><button class="cvOpen" data-action="open-cv" data-href="' + esc(href) + '" data-name="' + esc(name) + '">Open CV</button>' +
-      '<button class="cvDl" data-action="download-cv" data-href="' + esc(href) + '" data-name="' + esc(name) + '">⤓ Download</button></span></div>' +
+      '<span class="cvBtns"><button class="cvDl" data-action="save-cv" data-href="' + esc(href) + '" data-name="' + esc(name) + '">⤓ Save CV</button></span></div>' +
+      '<div class="cvErr" role="status" aria-live="polite"></div>' +
       (d.cvNote ? '<div class="cvNote">' + esc(d.cvNote) + '</div>' : '');
   }
   if(d.cvStatus === "expired") return '<div class="cvRow"><span>CV deleted after 7 days' + (d.cvCreatedAt ? ' (made ' + esc(fmtDay(d.cvCreatedAt)) + ')' : '') + '</span></div>';
@@ -589,8 +565,7 @@ likedList.addEventListener("click", e => {
   const b = e.target.closest("button[data-action]");
   if(!b) return;
   const id = b.getAttribute("data-id"), act = b.getAttribute("data-action");
-  if(act === "open-cv") return openCv(b.dataset.href, b.dataset.name);
-  if(act === "download-cv") return downloadCv(b.dataset.href, b.dataset.name, b);
+  if(act === "save-cv") return saveCv(b.dataset.href, b.dataset.name, b);
   // Clear the pass note: it explained a "no" and would mislead the next search now that it's a "yes".
   if(act === "restore") return setStatus(id, {status: "liked", swipedAt: new Date().toISOString(), note: ""}, b, "Moving…");
   if(act === "applied") return setStatus(id, {status: "applied", appliedAt: new Date().toISOString()}, b, "Marking…");
@@ -608,62 +583,18 @@ likedList.addEventListener("click", e => {
   }
 });
 
-// ---------- CV viewer (a new tab can't reach the board's stored files, so render here) ----------
-const cvViewer = $("cvViewer"), cvBody = $("cvBody"), cvTitle = $("cvTitle"), cvSaveBtn = $("cvSave");
-const cvMsgEl = $("cvMsg"), cvNotice = $("cvNotice");
-// pdf.js is checked against these hashes before it runs; a mismatch falls back to the simple preview.
-const PDFJS = {
-  version: "6.4.299",
-  lib: {url: "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.4.299/pdf.min.mjs",
-        sha384: "sha384-QCvhu/UPp22U/TNLVbQNONL82ES2yY717GAiqP9VVu37Y7+m9VPKvadGx9XlFvcp"},
-  worker: {url: "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.4.299/pdf.worker.min.mjs",
-           sha384: "sha384-NfW/OTMWezITv4oaALvfH7MFLwzPxEvpySmDpoALa1mtTY8MC200l0ZNFD+SOlrM"},
+// ---------- Saving a CV (the device opens it in its own PDF app; nothing is shown in the board) ----------
+const CV_FETCH_MS = 20000;
+const CV_ERR = {
+  missing: "This CV isn't available any more. It may have been deleted after 7 days.",
+  network: "Couldn't get this CV. Check your connection and try again.",
+  unavailable: "Saving isn't available on this device."
 };
-const PDF_TIMEOUT_MS = 15000, SLOW_MS = 3000;
-const CV_MISSING = "This CV isn't available any more. It may have been deleted after 7 days. Ask for a new one by liking the job again.";
-let cvCurrent = null, cvOpener = null, cvSeq = 0, cvUrl = "", cvTask = null;
-let pdfjsLib = null, pdfjsLoading = null, pdfjsTries = 0, workerUrl = "";
-
-// Loads and verifies pdf.js once per page. Only a failed load is retried; a CV that fails to render keeps the library.
-function loadPdfjs(){
-  if(pdfjsLib) return Promise.resolve(pdfjsLib);
-  if(pdfjsLoading) return pdfjsLoading;
-  const attempt = pdfjsLoading = (async () => {
-    if(!window.pdfjsLib){
-      await new Promise((resolve, reject) => {
-        const s = document.createElement("script");
-        // a failed module load is cached per URL, so a retry needs a URL of its own (the fragment is never sent)
-        s.type = "module"; s.src = PDFJS.lib.url + (pdfjsTries++ ? "#retry" + pdfjsTries : "");
-        s.integrity = PDFJS.lib.sha384; s.crossOrigin = "anonymous";
-        s.onload = resolve; s.onerror = () => { s.remove(); reject(new Error("library blocked or hash mismatch")); };
-        document.head.appendChild(s);
-      });
-    }
-    const lib = window.pdfjsLib;
-    if(!lib) throw new Error("library did not start");
-    if(!workerUrl){
-      const res = await fetch(PDFJS.worker.url, {integrity: PDFJS.worker.sha384, mode: "cors"});
-      if(!res.ok) throw new Error("worker HTTP " + res.status);
-      // Kept for the page's lifetime: pdf.js starts a worker from it for every CV it opens.
-      workerUrl = URL.createObjectURL(new Blob([await res.arrayBuffer()], {type: "text/javascript"}));
-    }
-    lib.GlobalWorkerOptions.workerSrc = workerUrl;
-    return (pdfjsLib = lib);
-  })();
-  attempt.catch(() => {}).finally(() => { if(pdfjsLoading === attempt) pdfjsLoading = null; });
-  return attempt;
-}
-function endCvTask(){  // stops the CV's worker and any render still running
-  if(cvTask){ cvTask.destroy().catch(() => {}); cvTask = null; }
-}
-function withTimeout(promise, ms, what){
-  let t;
-  return Promise.race([promise, new Promise((_, reject) => { t = setTimeout(() => reject(new Error(what + " timed out")), ms); })])
-    .finally(() => clearTimeout(t));
-}
-function cvMsg(t){ cvMsgEl.textContent = t; }
 async function fetchBlob(href){
-  const res = await fetch(href);
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), CV_FETCH_MS);
+  let res;
+  try{ res = await fetch(href, {signal: ctl.signal}); }
+  finally{ clearTimeout(t); }
   const missing = msg => Object.assign(new Error(msg), {missing: true});
   if(res.status === 404 || res.status === 410) throw missing("HTTP " + res.status);
   if(!res.ok) throw new Error("HTTP " + res.status);
@@ -671,118 +602,39 @@ async function fetchBlob(href){
   if(!blob.size) throw missing("empty file");
   return blob;
 }
-async function renderPages(blob, seq){
-  const pdfjs = await loadPdfjs();
-  const data = new Uint8Array(await blob.arrayBuffer());
-  if(seq !== cvSeq) throw new Error("closed");
-  endCvTask();
-  const task = cvTask = pdfjs.getDocument({data});
-  const doc = await task.promise;
-  const scale = Math.min(3, (window.devicePixelRatio || 1) * 1.6), pages = [];
-  for(let i = 1; i <= doc.numPages; i++){
-    if(seq !== cvSeq) throw new Error("closed");
-    const page = await doc.getPage(i), vp = page.getViewport({scale});
-    const c = document.createElement("canvas");
-    c.width = vp.width; c.height = vp.height; c.setAttribute("role", "img"); c.setAttribute("aria-label", "CV page " + i);
-    await page.render({canvasContext: c.getContext("2d"), viewport: vp}).promise;
-    pages.push(c);
-  }
-  return pages;
-}
-async function openCv(href, name){
-  const seq = ++cvSeq;
-  cvOpener = document.activeElement;
-  cvCurrent = null; cvTitle.textContent = name; cvSaveBtn.hidden = false; cvSaveBtn.disabled = true; cvSaveBtn.textContent = "Save PDF";
-  endCvTask(); cvBody.innerHTML = ""; cvNotice.hidden = true;
-  cvViewer.hidden = false; setBackgroundInert(true); document.body.style.overflow = "hidden"; $("cvClose").focus();
-  cvMsg("Opening your CV…");  // after unhiding, so the status region is announced
-  const slow = setTimeout(() => { if(seq === cvSeq) cvMsg("Opening your CV… Still working, this can take a few seconds."); }, SLOW_MS);
-  try{
-    let blob;
-    try{ blob = await fetchBlob(href); }
-    catch(e){
-      if(seq !== cvSeq) return;
-      console.warn("cv file:", (e && e.message) || String(e));
-      cvSaveBtn.hidden = true;
-      cvMsg(e && e.missing ? CV_MISSING : "Couldn't open this CV right now. Check your connection and try again.");
-      return;
-    }
-    if(seq !== cvSeq) return;
-    cvCurrent = {blob, name}; cvSaveBtn.disabled = false;
-    try{
-      const pages = await withTimeout(renderPages(blob, seq), PDF_TIMEOUT_MS, "pdf viewer");
-      if(seq !== cvSeq) return;  // a stale task was already ended by closeCv/openCv
-      endCvTask();  // the canvases keep their pixels; the worker can go
-      cvMsg(""); pages.forEach(c => cvBody.appendChild(c));
-      console.info("pdf viewer: verified");
-    }catch(e){
-      if(seq !== cvSeq) return;
-      endCvTask();
-      console.warn("pdf viewer: iframe", (e && e.message) || String(e));
-      cvUrl = URL.createObjectURL(new Blob([blob], {type: "application/pdf"}));
-      cvMsg(""); cvNotice.hidden = false;
-      const f = document.createElement("iframe");
-      f.title = "CV preview"; f.src = cvUrl;
-      cvBody.appendChild(f);
-    }
-  }finally{ clearTimeout(slow); }
-}
-function setBackgroundInert(on){  // with the viewer open, focus can't reach the page behind it (even from the iframe)
-  for(const el of cvViewer.parentElement.children) if(el !== cvViewer) el.inert = on;
-}
-function closeCv(){
-  cvSeq++; endCvTask(); setBackgroundInert(false);
-  cvViewer.hidden = true; document.body.style.overflow = ""; cvBody.innerHTML = ""; cvMsg(""); cvNotice.hidden = true; cvCurrent = null;
-  if(cvUrl){ URL.revokeObjectURL(cvUrl); cvUrl = ""; }
-  if(cvOpener && document.contains(cvOpener)) cvOpener.focus();
-  cvOpener = null;
-}
-$("cvFull").addEventListener("click", () => {
-  if(!cvUrl) return;
-  const w = window.open(cvUrl, "_blank");  // no "noopener" feature: it makes window.open return null even on success
-  if(w) w.opener = null;
-  else cvMsg("This device didn't open a new tab. Use Save PDF instead.");
-});
-cvViewer.addEventListener("keydown", e => {  // keep Tab inside the open viewer
-  if(e.key !== "Tab") return;
-  const f = [...cvViewer.querySelectorAll("button, iframe")].filter(el => !el.hidden && !el.disabled && el.offsetParent !== null);
-  if(!f.length) return;
-  const first = f[0], last = f[f.length - 1];
-  if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
-  else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
-});
-
 async function saveBlob(blob, rawName){
   const name = /\.pdf$/i.test(rawName) ? rawName : rawName + ".pdf";
   let downloads = null;
   try{ downloads = await claude.use("downloads"); }catch(e){ downloads = null; }
   if(!downloads){
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob); a.download = name;
+    const a = document.createElement("a"), url = URL.createObjectURL(blob);
+    a.href = url; a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
     return "saved";
   }
   try{ await downloads.save({filename: name, data: blob}); return "saved"; }
   catch(e){ return (e && e.code === "declined") ? "declined" : "unavailable"; }
 }
-async function downloadCv(href, name, btn){
-  const label = "⤓ Download";
+async function saveCv(href, name, btn){
+  const label = "⤓ Save CV", row = btn.closest(".cvRow"), err = row && row.nextElementSibling;
+  const showErr = m => { if(err && err.classList.contains("cvErr")) err.textContent = m; };
+  showErr("");
   btn.disabled = true; btn.textContent = "Loading…";
   let r;
-  try{ r = await saveBlob(await fetchBlob(href), name); }catch(e){ r = "missing"; }
-  btn.textContent = r === "saved" ? "Saved ✓" : r === "declined" ? label : r === "missing" ? "CV not found" : "Save unavailable";
-  setTimeout(() => { btn.textContent = label; btn.disabled = false; }, 2500);
+  try{ r = await saveBlob(await fetchBlob(href), name); }
+  catch(e){
+    console.warn("cv file:", (e && e.message) || String(e));
+    r = e && e.missing ? "missing" : "network";  // never call a network error a deletion
+  }
+  if(r === "saved"){
+    btn.textContent = "Saved ✓";
+    setTimeout(() => { btn.textContent = label; btn.disabled = false; }, 2500);
+    return;
+  }
+  btn.textContent = label; btn.disabled = false;
+  if(r !== "declined") showErr(CV_ERR[r]);
 }
-cvSaveBtn.addEventListener("click", async () => {
-  if(!cvCurrent) return;
-  cvSaveBtn.disabled = true;
-  const r = await saveBlob(cvCurrent.blob, cvCurrent.name);
-  cvSaveBtn.textContent = r === "saved" ? "Saved" : r === "declined" ? "Save PDF" : "Save unavailable";
-  cvSaveBtn.disabled = r === "unavailable";
-});
-$("cvClose").addEventListener("click", closeCv);
-cvViewer.addEventListener("click", e => { if(e.target === cvViewer) closeCv(); });
-document.addEventListener("keydown", e => { if(e.key === "Escape" && !cvViewer.hidden) closeCv(); });
 
 // ---------- Preferences ----------
 const briefInput = $("briefInput"), briefSave = $("briefSave"), briefMsg = $("briefMsg");

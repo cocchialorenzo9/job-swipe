@@ -93,8 +93,10 @@ Ask: "Shall I build it like this?" Build nothing until they say yes. Changes →
    - "Job Swipe: tailored CVs" (if on) — e.g. `CRON_TZ=<tz> 52 17 * * 1-5`. It exits at once on days with
      nothing new, so it costs little.
    Save the ids: `write_db` `update` profile/me with `searchTaskId`, `cvTaskId`.
-   If a result's `permission_mode` is not "auto", tell them: "Open Scheduled tasks in Claude, open each Job Swipe
-   task and turn on 'Automatically approve', otherwise it waits for you instead of running."
+   If a result's `permission_mode` is not "auto", tell them, as their choice: "Right now each scheduled run waits
+   for you to approve it. That's the safest setting, and you can keep it. If you'd rather the runs finish on their
+   own, open Scheduled tasks in Claude, open each Job Swipe task and turn on 'Automatically approve'." Never turn
+   it on for them, and don't ask again if they decide to keep approving runs.
 6. **First batch** (if they said yes in G1): follow `../find-jobs/SKILL.md` for BOARD_URL here and now (max 6
    cards, skip its notification step).
 
@@ -103,7 +105,7 @@ Ask: "Shall I build it like this?" Build nothing until they say yes. Changes →
 - The board is in their Claude artifacts as "Job Swipe": pin it, and use the Claude phone app to swipe.
 - Right = interested, left = not, "Already applied" on the card for jobs they applied to elsewhere; a short "why" note makes the next search smarter.
 - ⚙ on the board shows their search brief, and they can edit it there any time.
-- Liked jobs get a CV under ♥ ("Open CV") the next time the CV task runs (tell them when, from their CV
+- Liked jobs get a CV under ♥ ("Save CV", which opens it in their phone's or computer's own PDF app) the next time the CV task runs (tell them when, from their CV
   schedule, e.g. "weekday evenings, so a job liked on Saturday gets its CV on Monday"); each CV is deleted
   7 days after it's made, and turning CVs off or pausing deletes them all.
 - Changed your mind? ♥ → "Passed" lists every job you swiped left on, with "Move to interested".
@@ -124,7 +126,7 @@ Ask: "Shall I build it like this?" Build nothing until they say yes. Changes →
    publish with `url` = BOARD_URL; read the artifact first if your tool asks). Then `update` profile/me with the
    new `boardVersion`. If the publish fails, say so plainly: the old board is still there and unchanged.
    Never rebuild a board from a scheduled task.
-   **Task prompts.** If a Job Swipe scheduled task's prompt (`list_triggers`) still mentions `git clone`, replace
+   **Task prompts.** If a Job Swipe scheduled task's prompt (`list_triggers`) still tells the task to fetch Job Swipe from GitHub (older versions did), replace
    it with the current prompt from `references/task-prompts.md` (`update_trigger`, same schedule) and say so in one
    line: "I updated your scheduled tasks so they only use the installed plugin."
 2. If they already said what to change, grill only that branch of the tree (plus anything it unblocks).

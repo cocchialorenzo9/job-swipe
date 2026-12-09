@@ -1,15 +1,16 @@
-"""The board's CV viewer in real browsers: verified pdf.js renders the CV, every failure ends in the simple preview.
+"""The board in real browsers: swiping, saved jobs, notes, and "Save CV" with every way it can fail.
 
-Runs the board page with a fake in-memory `claude.use("db")` and synthetic data (the example persona), the example
-CV built by build.py, and the pinned pdf.js files served locally after checking them against the page's hashes.
+Runs the board page with a fake in-memory `claude.use("db")` (and, per test, a fake `claude.use("downloads")`),
+synthetic data (the example persona) and the example CV built by build.py. The board must not load anything
+from outside its own origin.
 
     python3 -m unittest tests.board.test_board_visual       (needs: pip install playwright; playwright install)
 
-Skips without Playwright, LaTeX or network unless REQUIRE_BROWSER=1 (CI), where a skip is a failure.
+Skips without Playwright or LaTeX unless REQUIRE_BROWSER=1 (CI), where a skip is a failure.
 Set BOARD_CSP_FILE=<file> to run every test under the Claude artifact page's real CSP (one header line).
 Screenshots land in tests/board/out/.
 """
-import base64, hashlib, json, os, pathlib, re, shutil, subprocess, sys, tempfile, unittest, urllib.request
+import json, os, pathlib, re, shutil, subprocess, sys, tempfile, unittest
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 BOARD = REPO / "reference/board/job-swipe.html"
@@ -17,7 +18,6 @@ BUILD = REPO / "reference/cv/build.py"
 EXAMPLES = REPO / "plugins/job-swipe/skills/tailor-cvs/examples"
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE / "out"
-CACHE = HERE / ".cache"
 CSP_FILE = os.environ.get("BOARD_CSP_FILE")  # the Claude artifact page's CSP, captured by hand; replayed only when set
 ORIGIN = "https://board.test"
 REQUIRE = os.environ.get("REQUIRE_BROWSER") == "1"
@@ -61,7 +61,18 @@ FAKE_CLAUDE = r"""
     },
   };
   window.__fakeStore = store;
-  window.claude = {use: async what => { if(what === "db") return db; throw new Error("not available: " + what); }};
+  window.__saved = [];
+  const mode = window.__downloadsMode;  // undefined: no downloads capability (browser-link fallback)
+  const downloads = {async save({filename, data}){
+    if(mode === "decline") throw Object.assign(new Error("declined"), {code: "declined"});
+    if(mode === "fail") throw new Error("save failed");
+    window.__saved.push({filename, size: data.size, type: data.type});
+  }};
+  window.claude = {use: async what => {
+    if(what === "db") return db;
+    if(what === "downloads" && mode) return downloads;
+    throw new Error("not available: " + what);
+  }};
 })();
 """
 
@@ -94,36 +105,6 @@ DATA = {
 }
 
 
-def pdfjs_constant():
-    """{"lib": (url, sha384), "worker": (url, sha384)} as pinned in the board page."""
-    html = BOARD.read_text(encoding="utf-8")
-    out = {}
-    for part in ("lib", "worker"):
-        m = re.search(part + r':\s*\{url:\s*"([^"]+)",\s*sha384:\s*"(sha384-[^"]+)"', html)
-        out[part] = (m.group(1), m.group(2))
-    return out
-
-
-def sri(data):
-    return "sha384-" + base64.b64encode(hashlib.sha384(data).digest()).decode()
-
-
-def pinned_pdfjs():
-    """The pinned pdf.js files, downloaded once into tests/board/.cache and checked against the page's hashes."""
-    files = {}
-    CACHE.mkdir(exist_ok=True)
-    for part, (url, want) in pdfjs_constant().items():
-        path = CACHE / url.rsplit("/", 1)[1]
-        if not path.exists() or sri(path.read_bytes()) != want:
-            with urllib.request.urlopen(url, timeout=60) as r:
-                path.write_bytes(r.read())
-        data = path.read_bytes()
-        if sri(data) != want:
-            raise AssertionError(f"{url} does not match the hash pinned in job-swipe.html")
-        files[url] = data
-    return files
-
-
 def example_pdf():
     tmp = pathlib.Path(tempfile.mkdtemp())
     r = subprocess.run([sys.executable, str(BUILD), str(EXAMPLES / "master_cv.example.yaml"),
@@ -136,18 +117,17 @@ def example_pdf():
 
 
 @unittest.skipUnless(sync_playwright or REQUIRE, "needs Playwright (CI sets REQUIRE_BROWSER=1)")
-class BoardViewerTest(unittest.TestCase):
+class BoardTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         if not sync_playwright:
             raise AssertionError("REQUIRE_BROWSER=1 but Playwright is not installed")
         try:
-            cls.pdfjs = pinned_pdfjs()
             cls.pdf = example_pdf()
         except (OSError, RuntimeError) as e:
             if REQUIRE:
                 raise
-            raise unittest.SkipTest(f"needs network and LaTeX: {e}")
+            raise unittest.SkipTest(f"needs LaTeX: {e}")
         OUT.mkdir(exist_ok=True)
         cls.pw = sync_playwright().start()
         cls.browsers = {}
@@ -163,12 +143,15 @@ class BoardViewerTest(unittest.TestCase):
             self.browsers[engine] = getattr(self.pw, engine).launch()
         return self.browsers[engine]
 
-    def open_board(self, engine="chromium", device=None, csp=None, block_cdn=False, blob_delay_ms=0, blob_status=200):
-        """A board page on its own origin; returns (page, console lines)."""
+    def open_board(self, engine="chromium", device=None, csp=None, blob_delay_ms=0, blob_status=200, downloads=None,
+                   blob_abort=False):
+        """A board page on its own origin; returns (page, console lines). downloads: None, "save", "decline", "fail"."""
         opts = dict(self.pw.devices[device]) if device else {"viewport": {"width": 1280, "height": 800}}
         opts.pop("default_browser_type", None)
         ctx = self.browser(engine).new_context(**opts)
         self.addCleanup(ctx.close)
+        if downloads:
+            ctx.add_init_script("window.__downloadsMode = %s;" % json.dumps(downloads))
         ctx.add_init_script(FAKE_CLAUDE % json.dumps(json.dumps(DATA)))
         if blob_delay_ms:  # a slow network for the CV file, inside the page so the test keeps running meanwhile
             ctx.add_init_script("const f = window.fetch; window.fetch = (u, o) => String(u).includes('/_blob/') ? "
@@ -183,23 +166,20 @@ class BoardViewerTest(unittest.TestCase):
             route.fulfill(status=200, headers=headers, body=board)
 
         def serve_blob(route):
-            if blob_status != 200:
+            if blob_abort:
+                route.abort()
+            elif blob_status != 200:
                 route.fulfill(status=blob_status, body="error")
             elif route.request.url.endswith("/cv1"):
                 route.fulfill(status=200, headers={"content-type": "application/pdf"}, body=self.pdf)
             else:
                 route.fulfill(status=404, body="not found")
 
-        def serve_cdn(route):
-            body = self.pdfjs.get(route.request.url)
-            if block_cdn or body is None:
-                return route.abort()
-            route.fulfill(status=200, body=body, headers={"content-type": "text/javascript",
-                                                         "access-control-allow-origin": "*"})
-
         ctx.route(ORIGIN + "/", serve_board)
         ctx.route(ORIGIN + "/_blob/**", serve_blob)
-        ctx.route("https://cdnjs.cloudflare.com/**", serve_cdn)
+        outside = []
+        ctx.route(lambda url: not url.startswith(ORIGIN), lambda r: (outside.append(r.request.url), r.abort()))
+        self.addCleanup(lambda: self.assertEqual(outside, [], "the board loaded something from outside"))
         page = ctx.new_page()
         lines = []
         page.on("console", lambda m: lines.append(m.text))
@@ -207,129 +187,94 @@ class BoardViewerTest(unittest.TestCase):
         page.wait_for_selector("#cardEl")
         return page, lines
 
-    def open_liked(self, page, company="Example Corp"):
+    def save_cv(self, page, company="Example Corp"):
         page.click("#btnShowLiked")
         card = page.locator(".likedCard", has_text=company)
-        card.locator("[data-action=open-cv]").click()
+        card.locator("[data-action=save-cv]").click()
+        return card
 
-    def assert_rendered(self, page):
-        page.wait_for_selector("#cvBody canvas", timeout=20000)
-        dark = page.evaluate("""() => {
-          const c = document.querySelector('#cvBody canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
-          let n = 0; for(let i = 0; i < d.length; i += 16) if(d[i] < 128) n++; return n; }""")
-        self.assertGreater(dark, 500, "canvas is blank")
+    def wait_err(self, card):
+        card.locator(".cvErr").filter(has_text=re.compile(".")).wait_for(timeout=25000)
+        return card.locator(".cvErr").inner_text()
 
-    def assert_simple_preview(self, page, lines):
-        page.wait_for_selector("#cvBody iframe", timeout=20000)
-        self.assertTrue(page.is_visible("#cvNotice"))
-        self.assertIn("Showing a simple preview on this device.", page.inner_text("#cvNotice"))
-        self.assertTrue(page.is_visible("#cvFull"))
-        self.assertTrue(any(l.startswith("pdf viewer: iframe") for l in lines), lines)
+    def test_cv_row_has_one_save_button(self):
+        page, _ = self.open_board()
+        page.click("#btnShowLiked")
+        card = page.locator(".likedCard", has_text="Example Corp")
+        self.assertEqual(card.locator(".cvRow button").all_inner_texts(), ["⤓ Save CV"])
+        self.assertEqual(card.locator("[data-action=open-cv]").count(), 0)
 
-    def test_cv_renders_with_verified_pdfjs_desktop(self):
-        page, lines = self.open_board()
-        self.open_liked(page)
-        self.assert_rendered(page)
-        self.assertIn("pdf viewer: verified", lines)
-        self.assertTrue(page.is_hidden("#cvNotice"))
-        page.screenshot(path=str(OUT / "cv-desktop-chromium.png"))
+    def test_save_cv_downloads_the_pdf_without_the_capability(self):
+        page, _ = self.open_board()
+        page.click("#btnShowLiked")
+        btn = page.locator(".likedCard", has_text="Example Corp").locator("[data-action=save-cv]")
+        with page.expect_download() as dl:
+            btn.click()
+        self.assertEqual(dl.value.suggested_filename, "Alex_Example_CV_Example_Corp.pdf")
+        self.assertEqual(pathlib.Path(dl.value.path()).read_bytes(), self.pdf)
+        page.wait_for_function("[...document.querySelectorAll('[data-action=save-cv]')].some(b => b.textContent === 'Saved ✓')")
 
-    def test_cv_renders_on_phone_webkit(self):
-        page, lines = self.open_board("webkit", device="iPhone 13")
-        self.open_liked(page)
-        self.assert_rendered(page)
-        self.assertIn("pdf viewer: verified", lines)
-        page.screenshot(path=str(OUT / "cv-phone-webkit.png"))
+    def test_save_cv_through_the_downloads_capability(self):
+        page, _ = self.open_board(downloads="save")
+        card = self.save_cv(page)
+        page.wait_for_function("window.__saved.length === 1")
+        saved = page.evaluate("window.__saved[0]")
+        self.assertEqual(saved["filename"], "Alex_Example_CV_Example_Corp.pdf")
+        self.assertEqual(saved["size"], len(self.pdf))
+        self.assertEqual(card.locator("[data-action=save-cv]").inner_text(), "Saved ✓")
+        self.assertEqual(card.locator(".cvErr").inner_text(), "")
+        page.wait_for_timeout(2800)
+        self.assertEqual(card.locator("[data-action=save-cv]").inner_text(), "⤓ Save CV")
 
-    def test_cdn_blocked_shows_simple_preview(self):
-        page, lines = self.open_board(block_cdn=True)
-        self.open_liked(page)
-        self.assert_simple_preview(page, lines)
-        page.screenshot(path=str(OUT / "cv-cdn-blocked.png"))
+    def test_save_cv_on_phone_webkit(self):
+        page, _ = self.open_board("webkit", device="iPhone 13", downloads="save")
+        self.save_cv(page)
+        page.wait_for_function("window.__saved.length === 1")
+        page.screenshot(path=str(OUT / "save-cv-phone.png"))
 
-    def test_tampered_library_shows_simple_preview(self):
-        page, lines = self.open_board()
-        lib_url = pdfjs_constant()["lib"][0]
-        page.context.route(lib_url, lambda r: r.fulfill(status=200, body=b"window.pdfjsLib = {};",
-                                                         headers={"content-type": "text/javascript",
-                                                                  "access-control-allow-origin": "*"}))
-        self.open_liked(page)
-        self.assert_simple_preview(page, lines)
+    def test_declined_save_says_nothing(self):
+        page, _ = self.open_board(downloads="decline")
+        card = self.save_cv(page)
+        page.wait_for_function("[...document.querySelectorAll('[data-action=save-cv]')].every(b => !b.disabled)")
+        self.assertEqual(card.locator("[data-action=save-cv]").inner_text(), "⤓ Save CV")
+        self.assertEqual(card.locator(".cvErr").inner_text(), "")
 
-    def test_workers_blocked_never_hangs(self):
-        page, lines = self.open_board(csp="worker-src 'none'")
-        self.open_liked(page)
-        page.wait_for_selector("#cvBody canvas, #cvBody iframe", timeout=20000)
-        self.assertEqual(page.inner_text("#cvMsg"), "")
-        page.screenshot(path=str(OUT / "cv-workers-blocked.png"))
+    def test_save_unavailable_says_so(self):
+        page, _ = self.open_board(downloads="fail")
+        card = self.save_cv(page)
+        self.assertEqual(self.wait_err(card), "Saving isn't available on this device.")
+        self.assertEqual(card.locator("[data-action=save-cv]").inner_text(), "⤓ Save CV")
 
     def test_missing_cv_explains_why(self):
-        page, _ = self.open_board()
-        self.open_liked(page, "Gone GmbH")
-        page.wait_for_function("document.querySelector('#cvMsg').textContent.includes('isn\\'t available')")
-        self.assertEqual(page.inner_text("#cvMsg"),
-                         "This CV isn't available any more. It may have been deleted after 7 days. "
-                         "Ask for a new one by liking the job again.")
-        self.assertTrue(page.is_hidden("#cvSave"))
-        self.assertNotIn("404", page.inner_text("#cvViewer"))
-
-    def test_slow_load_says_still_working(self):
-        page, _ = self.open_board(blob_delay_ms=9000)  # far past the page's 3 s "slow" mark, so CI load can't race it
-        self.open_liked(page)
-        self.assertEqual(page.inner_text("#cvMsg"), "Opening your CV…")
-        page.wait_for_function("document.querySelector('#cvMsg').textContent.includes('Still working')", timeout=8000)
-        self.assertEqual(page.get_attribute("#cvMsg", "aria-live"), "polite")
-        self.assert_rendered(page)
-
-    def test_tampered_or_broken_worker_shows_simple_preview(self):
-        worker_url = pdfjs_constant()["worker"][0]
-        for status, body in ((200, b"self.onmessage = () => {};"), (500, b"")):
-            with self.subTest(status=status):
-                page, lines = self.open_board()
-                def serve(route, status=status, body=body):  # Playwright passes only the route to a 1-argument call
-                    route.fulfill(status=status, body=body,
-                                  headers={"content-type": "text/javascript", "access-control-allow-origin": "*"})
-                page.context.route(worker_url, lambda route: serve(route))
-                self.open_liked(page)
-                self.assert_simple_preview(page, lines)
+        page, lines = self.open_board(downloads="save", blob_status=404)
+        card = self.save_cv(page)
+        self.assertEqual(self.wait_err(card), "This CV isn't available any more. It may have been deleted after 7 days.")
+        self.assertNotIn("404", card.inner_text())
 
     def test_network_error_is_not_called_deleted(self):
-        page, lines = self.open_board(blob_status=503)
-        self.open_liked(page)
-        page.wait_for_function("document.querySelector('#cvMsg').textContent.includes('right now')")
-        self.assertEqual(page.inner_text("#cvMsg"), "Couldn't open this CV right now. Check your connection and try again.")
-        self.assertTrue(any(l.startswith("cv file:") for l in lines), lines)
+        for kw in ({"blob_status": 503}, {"blob_abort": True}):
+            with self.subTest(**kw):
+                page, lines = self.open_board(downloads="save", **kw)
+                card = self.save_cv(page)
+                self.assertEqual(self.wait_err(card), "Couldn't get this CV. Check your connection and try again.")
+                self.assertTrue(any(l.startswith("cv file:") for l in lines), lines)
 
-    def test_close_during_load_discards_late_result(self):
-        page, _ = self.open_board(blob_delay_ms=1500)
-        self.open_liked(page)
-        page.keyboard.press("Escape")
-        page.wait_for_timeout(2500)  # the delayed CV arrives after the viewer closed
-        self.assertTrue(page.is_hidden("#cvViewer"))
-        self.assertEqual(page.evaluate("document.querySelector('#cvBody').children.length"), 0)
-        self.assertEqual(page.inner_text("#cvMsg"), "")
-
-    def test_open_full_pdf_says_so_when_no_tab_opens(self):
-        page, lines = self.open_board(block_cdn=True)
-        page.evaluate("window.open = () => null")
-        self.open_liked(page)
-        self.assert_simple_preview(page, lines)
-        page.click("#cvFull")
-        self.assertEqual(page.inner_text("#cvMsg"), "This device didn't open a new tab. Use Save PDF instead.")
-
-    def test_background_is_inert_while_viewer_is_open(self):
-        page, _ = self.open_board()
-        self.open_liked(page)
-        self.assertTrue(page.evaluate("document.getElementById('likedPanel').inert"))
-        page.keyboard.press("Escape")
-        self.assertFalse(page.evaluate("document.getElementById('likedPanel').inert"))
+    def test_slow_save_shows_loading_and_a_retry_clears_the_error(self):
+        page, _ = self.open_board(downloads="fail", blob_delay_ms=1500)
+        card = self.save_cv(page)
+        btn = card.locator("[data-action=save-cv]")
+        self.assertEqual(btn.inner_text(), "Loading…")
+        self.assertTrue(btn.is_disabled())
+        self.wait_err(card)
+        btn.click()
+        self.assertEqual(card.locator(".cvErr").inner_text(), "")  # cleared at once on the next tap
 
     def test_cv_removed_by_cvs_off_says_so(self):
         page, _ = self.open_board()
         page.click("#btnShowLiked")
         card = page.locator(".likedCard", has_text="Paused AG")
         self.assertEqual(card.locator(".cvRow").inner_text(), "CV deleted when CVs were turned off")
-        self.assertEqual(card.locator("[data-action=open-cv]").count(), 0)
+        self.assertEqual(card.locator("[data-action=save-cv]").count(), 0)
 
     def stored(self, page, path):
         name, doc = path.split("/")
@@ -434,7 +379,7 @@ class BoardViewerTest(unittest.TestCase):
         self.assertEqual(page.inner_text("#likedHeading"), "Jobs you applied to")
         card = page.locator(".likedCard", has_text="Applied Inc")
         self.assertIn("applied", card.locator(".meta").inner_text())
-        self.assertEqual(card.locator("[data-action=open-cv]").count(), 1)  # the CV used for the application stays
+        self.assertEqual(card.locator("[data-action=save-cv]").count(), 1)  # the CV used for the application stays
         self.assertEqual(page.locator(".likedCard", has_text="Gone GmbH").count(), 0)
         page.screenshot(path=str(OUT / "applied-tab.png"))
         card.locator("[data-action=unapply]").click()
@@ -479,19 +424,6 @@ class BoardViewerTest(unittest.TestCase):
         empty.click()
         self.assertTrue(page.locator(".likedCard", has_text="Applied Inc").locator("[data-note-edit]").is_visible())
         self.assertEqual(page.locator("#likedList .linkBtn").count(), 0)  # no separate Edit/Add link any more
-
-    def test_focus_moves_into_viewer_and_back(self):
-        page, _ = self.open_board()
-        self.open_liked(page)
-        self.assert_rendered(page)
-        self.assertEqual(page.evaluate("document.activeElement.id"), "cvClose")
-        page.keyboard.press("Tab")
-        self.assertEqual(page.evaluate("document.activeElement.id"), "cvSave")  # wrapped, never left the viewer
-        page.keyboard.press("Shift+Tab")
-        self.assertEqual(page.evaluate("document.activeElement.id"), "cvClose")
-        page.keyboard.press("Escape")
-        self.assertTrue(page.is_hidden("#cvViewer"))
-        self.assertEqual(page.evaluate("document.activeElement.dataset.action"), "open-cv")
 
     def test_text_is_utf8_and_version_shows(self):
         page, _ = self.open_board()

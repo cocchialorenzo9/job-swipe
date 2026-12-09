@@ -1,6 +1,6 @@
 # Board spec
 
-**Board spec version: 0.5.1.** This file describes a Job Swipe board completely: what it shows, what it looks like,
+**Board spec version: 0.6.0.** This file describes a Job Swipe board completely: what it shows, what it looks like,
 what it stores and how it behaves. `/job-swipe-configure` builds each person's board from it. The screenshots in
 `board-screens/` show what a correct build looks like (phone width, 390 px). When this text and a screenshot
 disagree, this text is right.
@@ -10,9 +10,9 @@ disagree, this text is right.
 1. Load the `artifact-capabilities` skill. It gives the exact calls for the page runtime (`db` storage and
    `downloads`). Use those calls; this spec only says which operations to do.
 2. Write the board as **one HTML file** named `job-swipe.html` in the working directory: inline style and inline
-   script, no build step, no frameworks, no external file except the two pdf.js files listed under
-   [CV viewer](#cv-viewer).
-3. Put `Board spec version: 0.5.1` (this file's version) into the page as the value shown in the preferences
+   script, no build step, no frameworks, and no external files: nothing is loaded from outside the person's
+   Claude account.
+3. Put `Board spec version: 0.6.0` (this file's version) into the page as the value shown in the preferences
    screen's "Board version" row.
 4. Go through the [acceptance checklist](#acceptance-checklist). Fix every item that fails before you publish.
 5. Look at your build next to the screenshots in `board-screens/`, in light and dark. Same layout, spacing,
@@ -28,8 +28,8 @@ Job fields were copied from web pages written by strangers. The board treats eve
   `>`, `"` and `'` in every value, including ids used inside attributes.
 - A link is only made from a value that starts with `http://` or `https://` (case-insensitive). Anything else
   shows no link. Every link opens in a new tab with `rel="noopener"`.
-- No requests except: the board's own storage, its stored files (a job's `cvUrl`, or `/_blob/` + the URL-encoded
-  `cvAssetId`), and the two pinned pdf.js files with their integrity hashes.
+- No requests except: the board's own storage and its stored files (a job's `cvUrl`, or `/_blob/` + the URL-encoded
+  `cvAssetId`). No scripts, styles, fonts or images from anywhere else.
 - No `eval`, no dynamic script from data, no inline event-handler attributes built from data.
 
 ## Data
@@ -90,7 +90,7 @@ Define these once and use only them. Dark values apply when the system is dark, 
 | chip-bg | `#f0ede8` | `#2c2a27` | Tags, quiet buttons, tab track, note boxes |
 | shadow | `0 10px 30px -12px` black at 25% | same at 60% | Cards |
 | cv-bg | `#eaf4ee` | `#1f2e25` | "CV ready" row |
-| cv-text | `#23734a` | `#7fd1a2` | "CV ready" row text and Download button |
+| cv-text | `#23734a` | `#7fd1a2` | "CV ready" row text and "Save CV" button |
 
 ### Type and spacing
 
@@ -131,7 +131,8 @@ Define these once and use only them. Dark values apply when the system is dark, 
 ## Screens
 
 The board has one column and three views: **Swipe** (start), **Saved jobs** and **Preferences**. Only one shows at
-a time; switching scrolls to the top. A full-screen **CV viewer** opens on top of Saved jobs.
+a time; switching scrolls to the top. CVs are not shown inside the board: "Save CV" hands the PDF to the device,
+which opens it in its own PDF app.
 
 ### Top bar (every view)
 
@@ -180,9 +181,9 @@ Passed " · passed <day>". Days are short local dates like "Oct 22". Then, in th
 
 **CV row** (Interested always; Applied only when there is a CV or a `cvStatus`; never on Passed). Chip-bg box,
 radius 10, 12.5 px:
-- CV file present: cv-bg box, cv-text colour: "**Tailored CV ready** · <day of cvCreatedAt>", then "Open CV"
-  (bold text button) and "⤓ Download" (small cv-text button with card-coloured text, radius 8). Under the box,
-  `cvNote` in 12 px sub, if any.
+- CV file present: cv-bg box, cv-text colour: "**Tailored CV ready** · <day of cvCreatedAt>", then
+  "⤓ Save CV" (small cv-text button with card-coloured text, radius 8). Under the box: the save failure line
+  (see [Saving a CV](#saving-a-cv)) when there is one, then `cvNote` in 12 px sub, if any.
 - `expired`: "CV deleted after 7 days (made <day>)".
 - `removed`: "CV deleted when CVs were turned off".
 - `skipped`: "No CV made: <cvNote>" ("No CV made" without a note).
@@ -220,29 +221,6 @@ Empty tabs, centred, 34 px symbol above:
 3. **Schedule**: rows with the label left in sub and the value right in bold text: "New jobs" (searchSchedule or
    "not scheduled"), "Tailored CVs" (cvSchedule, "on" or "off"), "Time zone" (or "—"), "Board version" (this
    spec's version). Then: "To change the schedule or your CV details, ask Claude: “configure Job Swipe”."
-
-### CV viewer — `cv-viewer-light.png`
-
-A full-screen layer, black at 80% behind, as a modal dialog labelled "Tailored CV":
-- Top bar (card background, bottom border): the file name (13 px semibold, cut with an ellipsis), an accent
-  "Save PDF" button and a "Close" button.
-- A notice bar, hidden unless the simple preview is used: "Showing a simple preview on this device." and an
-  "Open full PDF" text button.
-- A status line (white, 13 px, centred) and the pages: each page a white canvas, full width up to 820 px, 12 px
-  apart, with a shadow, labelled "CV page <n>".
-
-The pages are drawn with pdf.js **6.4.299** from cdnjs, loaded with these exact files and integrity hashes, and
-never from anywhere else:
-
-| File | URL | Integrity |
-|---|---|---|
-| Library (module script) | `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.4.299/pdf.min.mjs` | `sha384-QCvhu/UPp22U/TNLVbQNONL82ES2yY717GAiqP9VVu37Y7+m9VPKvadGx9XlFvcp` |
-| Worker | `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.4.299/pdf.worker.min.mjs` | `sha384-NfW/OTMWezITv4oaALvfH7MFLwzPxEvpySmDpoALa1mtTY8MC200l0ZNFD+SOlrM` |
-
-Load the library as a module script with the integrity hash and anonymous CORS. For the worker, pdf.js
-can't check an integrity hash itself: load the worker file above with its integrity hash, and give pdf.js that
-checked copy (as a blob URL), never the cdnjs address. Keep the library once loaded;
-retry only a failed load (with a different URL fragment, so the browser doesn't reuse the failed result).
 
 ## Behaviour
 
@@ -310,31 +288,20 @@ It sits above the card, between the counts line and the stage, and asks only aft
    - Note "Save" ("Saving…"): `note` set to the trimmed text.
 4. Opening an edit or pass row moves the focus into its input; tapping the opener again closes it.
 
-### CV viewer
-
-1. "Open CV" opens the viewer: focus moves to "Close", the page behind becomes inert and stops scrolling, the
-   status says "Opening your CV…", and after 3 seconds "Opening your CV… Still working, this can take a few
-   seconds."
-2. Fetch the file. 404, 410 or an empty file → hide "Save PDF" and say "This CV isn't available any more. It may
-   have been deleted after 7 days. Ask for a new one by liking the job again." Any other failure → "Couldn't open
-   this CV right now. Check your connection and try again." Never call a network error a deletion.
-3. With the file: enable "Save PDF" and draw every page with pdf.js at a scale of device pixel ratio × 1.6 (at most
-   3), with a 15-second limit.
-4. If pdf.js can't load, fails its hash, times out or fails to draw: show the simple preview instead, the PDF in
-   an iframe titled "CV preview" (at least 70% of the screen tall), plus the notice bar. "Open full PDF" opens the
-   PDF in a new tab; if no tab opens: "This device didn't open a new tab. Use Save PDF instead."
-5. Closing (Close, Escape, or a tap on the dark background) stops any drawing, discards results that arrive late,
-   frees the file, and returns focus to the "Open CV" button.
-6. While open, Tab and Shift+Tab cycle only through the viewer's visible controls.
-
 ### Saving a CV
 
-1. "Save PDF" in the viewer and "⤓ Download" on a card save the file named by `cvFileName` (or "CV_<company>.pdf";
-   add ".pdf" if missing).
+1. "⤓ Save CV" fetches the job's file and saves it named by `cvFileName` (or "CV_<company>.pdf"; add ".pdf" if
+   missing). The device then opens it in its own PDF app.
 2. Use the `downloads` capability. If the capability is missing, fall back to a normal browser download link.
-3. Results on "⤓ Download": "Loading…" while fetching, then "Saved ✓", "CV not found" or "Save unavailable" for
-   2.5 seconds, then back to "⤓ Download". Declined by the person: back to the label at once. "Save PDF" shows
-   "Saved", or "Save unavailable" and stays disabled.
+3. While it works the button says "Loading…" and is disabled. Saved → "Saved ✓" for 2.5 seconds, then back to
+   "⤓ Save CV". Declined by the person → back to "⤓ Save CV" at once, no message.
+4. A failure shows one line under the CV row (12 px, sub colour, announced politely to screen readers), which
+   stays until that button is tapped again; the button goes back to "⤓ Save CV":
+   - 404, 410 or an empty file: "This CV isn't available any more. It may have been deleted after 7 days."
+   - Any other fetch failure (network, server, timeout): "Couldn't get this CV. Check your connection and try
+     again." Never call a network error a deletion.
+   - The save itself refused or unavailable: "Saving isn't available on this device."
+
 
 ### Preferences
 
@@ -355,7 +322,7 @@ It sits above the card, between the counts line and the stage, and asks only aft
 
 Check each item in the HTML before publishing:
 
-- [ ] One file; the only external URLs are the two pdf.js files, with both integrity hashes exactly as above.
+- [ ] One file, with no external URLs at all: no `<script src>`, stylesheet, font or image from outside.
 - [ ] Every stored value is escaped or inserted as text; links only from `http(s)` values, with `rel="noopener"`.
 - [ ] All the colour tokens above, in light and in dark, with the `data-theme` overrides.
 - [ ] Every text in quotes in this spec appears word for word.
@@ -369,11 +336,10 @@ Check each item in the HTML before publishing:
 - [ ] At 360 px wide, "✓ Already applied" and "View job ad ↗" fit side by side inside the card.
 - [ ] Saved jobs: three tabs, each card type, every CV row state, note edit, pass with a reason, both "Move to
       interested" actions, the empty texts.
-- [ ] CV viewer: pdf.js with the verified worker, the simple-preview fallback, the missing-file and network texts,
-      the focus trap, Escape, and focus returning to "Open CV".
-- [ ] Downloads through the `downloads` capability, with the browser-link fallback.
-- [ ] Preferences: brief save, the "Ask why when I pass on a job" checkbox, the schedule rows with "Board version" 0.5.1.
-- [ ] Every control is at least 44 px tall except the small text buttons (Undo, Back, Open CV, tabs, the strip's "Not now" and
+- [ ] "Save CV" through the `downloads` capability, with the browser-link fallback, and the three failure lines
+      (a network error is never called a deletion).
+- [ ] Preferences: brief save, the "Ask why when I pass on a job" checkbox, the schedule rows with "Board version" 0.6.0.
+- [ ] Every control is at least 44 px tall except the small text buttons (Undo, Back, Save CV, tabs, the strip's "Not now" and
       "Don't ask again").
 - [ ] While the strip asks, ✕ and ♥ are fully on screen at 390 × 844.
 - [ ] Looks like the screenshots in `board-screens/` in light and dark at 390 px wide, with no sideways scrolling.

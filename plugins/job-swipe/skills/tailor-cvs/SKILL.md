@@ -90,5 +90,5 @@ Never apply, submit forms, email anyone, or change profile/cv.
 If at least one CV was made or skipped, send ONE push notification with the summary in `<routine_summary>` tags:
 "N tailored CVs ready on your Job Swipe board", one line per job (Company — Role — main fit risk, or "skipped:
 posting closed"), the skipped-posting line from the untrusted-content rules if any, and the board URL ("under ♥,
-Open CV"). Only expirations happened → send nothing. If every build
+Save CV"). Only expirations happened → send nothing. If every build
 failed, send a short notification saying what broke.
