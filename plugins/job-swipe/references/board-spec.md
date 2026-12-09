@@ -100,6 +100,8 @@ Define these once and use only them. Dark values apply when the system is dark, 
   "Don't ask again" (36 px tall, so ✕ and ♥ stay on screen while the strip asks).
 - Focus: a 2 px accent outline, 2 px offset, on every button, link and tab when focused by keyboard.
 - Disabled buttons: 40–60% opacity, default cursor.
+- Text inputs (note row, "why?" strip, note edit and pass rows): card background, 1 px border, radius 10, padding
+  9×11, 13 px text colour; they fill the width their row leaves free.
 
 | Element | Size and weight | Colour | Other |
 |---|---|---|---|
@@ -112,7 +114,7 @@ Define these once and use only them. Dark values apply when the system is dark, 
 | "Why it matched" box | 12.5 px | sub, label bold in text | chip-bg, radius 10, padding 10×12 |
 | Tag | 12 px | sub on chip-bg | Pill, padding 4×9, 6 px gaps |
 | Counts line ("2 to review") | 12 px, number bold in text | sub | 18 px below |
-| Stats rows | 12.5 px | sub, numbers bold | Top border, 14 px padding above |
+| Stats rows | 12.5 px | sub, numbers bold | Label left, count right; top border, 14 px padding above |
 
 ### Shapes
 
@@ -120,7 +122,7 @@ Define these once and use only them. Dark values apply when the system is dark, 
 |---|---|
 | Swipe card | Radius 20, 1 px border, shadow, padding 22; fills a 480 px tall stage |
 | List cards (tabs) | Radius 16, 1 px border, shadow, padding 16, 12 px apart |
-| Preference boxes | Radius 16, 1 px border, padding 16, 14 px apart |
+| Preference boxes | Radius 16, 1 px border, card background, padding 16, 14 px apart; heading 14 px bold in text, 6 px below; helper text 12.5 px sub, line height 1.45, 10 px below |
 | ♥ count pill | Fully round, 1 px border, card background, 44 px tall, padding 8×12, 12.5 px semibold |
 | ⚙ button | A 44 × 44 px circle (no padding), 1 px border, card background, the gear 20 px and centred; the same height as the ♥ pill |
 | Like / pass buttons | 56 px circles, 1 px border, card background, soft shadow, 22 px symbol in like / pass colour, 16 px apart, centred |
@@ -147,7 +149,8 @@ From top to bottom:
 1. Counts line: "<n> to review" on the left; on the right a small accent text button "↶ Undo", hidden until the
    first swipe.
 2. The "why?" strip, only after a pass (see behaviour), 12 px above the stage.
-3. The stage with the top pending job's card:
+3. The stage with the top pending job's card. The card is a column: the blurb takes the free height (and scrolls
+   inside if long), so the tags and footer always sit at the bottom of the card.
    - Company ("Unknown company" if missing), title ("Untitled role"), meta line, blurb.
    - "**Why it matched:** …" box, only when `matchReason` is set.
    - Tags.
@@ -260,8 +263,11 @@ It sits above the card, between the counts line and the stage, and asks only aft
    - Head line (13 px, text colour, line height 1.4): "✕ Why did you pass on **<job title>** at <company>?" The
      title is bold. Leave out " at <company>" when the company is missing; use "this job" when the title is
      missing.
+   - Under the head line, one row with 8 px gaps: the input, filling the width, then "Save", a quiet button
+     (chip-bg, text colour, no border, 44 px tall, 13 px, padding 0×14; not accent).
    - Input placeholder: "Your reason (optional)" (max 140).
-   - "Not now" and "Don't ask again" are 36 px tall.
+   - Under that row, side by side 18 px apart: "Not now" and "Don't ask again", plain 12.5 px sub-colour text with
+     no background or border, 36 px tall.
    - The note row under ✕ and ♥ is hidden meanwhile and comes back after Save, "Not now", "Don't ask again", undo
      or the next swipe.
 2. After a like (♥) or "✓ Already applied": no question. The next card comes straight up.
