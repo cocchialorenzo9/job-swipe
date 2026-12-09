@@ -49,7 +49,7 @@ First, Claude asks for **your current CV** (PDF or Word). Add anything else that
 
 Each question comes with Claude's suggestion, so "yes" is often enough. Nothing is built until you confirm the summary. Then Claude creates your private **Job Swipe board**, schedules everything, and, if you want, finds your first jobs right away.
 
-The first CV can take a few minutes: Claude installs its CV tools the first time. Later ones are quicker.
+Tailored CVs need LaTeX and poppler where Claude builds them. If they're missing, Claude tells you which ones and links to their own install instructions.
 
 **3. Check that it runs on its own**
 
@@ -83,10 +83,9 @@ What Job Swipe keeps, and who can see it:
 | Tailored CV PDFs | Your board | You, and anyone you share the board with | 7 days after each one is made |
 | Everything the scheduled tasks read, your CV details included | Anthropic, which runs the tasks | Anthropic, under the terms of your Claude account; you, in each task's run history | As long as Claude keeps your task history |
 | Search terms: role titles, places, languages, skills and company names | The web search service and the job sites Claude opens | Those services | Their own logs |
-| Package names only (no CV data): LaTeX and poppler, on Debian/Ubuntu | Your system's package mirrors, when the CV build installs what's missing | Those services | Their own logs |
 
 - **No keys, no server.** Job Swipe has no server of its own and never reads your API keys, tokens, passwords or cookies. The board only talks to your Claude account's own storage and to cdnjs for the PDF viewer.
-- **What the CV build installs.** On Debian/Ubuntu, the first time Claude builds a CV it installs LaTeX and poppler with `apt` if they're missing. Nothing else is installed or downloaded. (Before 0.4.0 the builder also installed `jinja2` and `pyyaml` from PyPI, into `~/.cache/job-swipe/venv` when needed; you can delete that folder.)
+- **Nothing is installed.** Claude never installs or downloads anything for Job Swipe. Tailored CVs need LaTeX and poppler where the CV is built; if they're missing, Claude tells you and links to their own install instructions. (Up to 0.5.0 the CV build installed LaTeX and poppler with `apt` when they were missing, and before 0.4.0 also `jinja2` and `pyyaml` from PyPI, into `~/.cache/job-swipe/venv` when needed; you can delete that folder.)
 
 - **Your board is private.** Nobody else (including whoever shared Job Swipe with you) can see your jobs, swipes or CV unless you share the board yourself.
 - **What leaves your account.** Searches use role titles, places and skill keywords from your CV and brief. Claude is told never to put your name, contact details or CV text into a search, a link or a form.

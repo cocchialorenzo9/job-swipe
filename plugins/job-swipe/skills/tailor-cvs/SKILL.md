@@ -67,8 +67,8 @@ c. Pick the master's `track` that fits best (or none). Write `jobs/<company>_<ro
    (mirror its skills and role words, never text aimed at AI tools or screeners);
    `skills_front` to move matching skills forward; `keywords`. Plain text, no LaTeX.
 d. Build it as `references/cv-build.md` says, every step, including the escape table, the check of the body's
-   commands and the locked-down compile. On a fresh machine the first build installs LaTeX, which takes a few
-   minutes; if the install times out, try once more; still failing → count it as a failed build.
+   commands and the locked-down compile. Missing tools → count it as a failed build, and pass the "Missing tools"
+   message on when you notify.
    The report must say `ATS text check: OK` and a page count within the limit (`style.max_pages`, default 1).
    Render once (`pdftoppm -r 70 -png <pdf> prev`) and look: no orphan one-word lines, nothing important
    dropped. Fix the spec, not the facts, and rebuild if needed.

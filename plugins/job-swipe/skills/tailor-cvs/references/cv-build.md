@@ -13,12 +13,10 @@ compile runs with shell commands off and file access locked to the working folde
 You need `pdflatex`, `pdftotext`, `pdfinfo` and `kpsewhich`, and the LaTeX package `lmodern.sty`
 (`kpsewhich lmodern.sty` prints a path when it is there).
 
-Missing, and `apt-get` exists (fresh cloud sessions): install with
-`apt-get install -y -q texlive-latex-base texlive-latex-recommended texlive-fonts-recommended texlive-latex-extra lmodern poppler-utils`
-(if that fails, run `apt-get update -q` first and try once more), as a Bash call with `timeout` 600000. It can
-take a few minutes. Still missing after that, or no `apt-get`: the build fails with "Missing tools: <names>.
-Install a LaTeX distribution (e.g. TeX Live or MacTeX) and poppler, then try again." Never install anything else,
-and never download anything yourself.
+If any is missing, the build fails with "Missing tools: <names>. Install a LaTeX distribution with the Latin
+Modern fonts (TeX Live: https://tug.org/texlive/, or MacTeX on a Mac: https://tug.org/mactex/) and poppler
+(https://poppler.freedesktop.org/), following their own install instructions, then try again." Never install
+or download anything yourself.
 
 ## 2. Collect the content
 
