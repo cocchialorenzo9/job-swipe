@@ -78,6 +78,15 @@ class DirectoryFileTypeTest(unittest.TestCase):
                 self.assertNotIn(b"\x00", data, "has NUL bytes")
                 data.decode("utf-8")  # raises if it isn't UTF-8
 
+    def test_no_text_file_names_an_image(self):
+        # The directory flags any shipped text that names an image or font file: it can't check those as code.
+        pattern = re.compile(r"\.(png|jpe?g|gif|webp|ico|svg|woff2?|ttf|otf)\b", re.I)
+        for f in self.shipped():
+            if f.suffix.lower() in self.IMAGES:
+                continue
+            with self.subTest(str(f.relative_to(REPO))):
+                self.assertIsNone(pattern.search(f.read_text(encoding="utf-8")), "names an image or font file")
+
     def test_nothing_downloads_instructions_at_run_time(self):
         for f in self.shipped():
             if f.suffix.lower() in self.IMAGES:
