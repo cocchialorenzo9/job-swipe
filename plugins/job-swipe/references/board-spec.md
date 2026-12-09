@@ -1,6 +1,6 @@
 # Board spec
 
-**Board spec version: 0.5.1.** This file describes a Job Swipe board completely: what it shows, what it looks like,
+**Board spec version: 0.5.2.** This file describes a Job Swipe board completely: what it shows, what it looks like,
 what it stores and how it behaves. `/job-swipe-configure` builds each person's board from it. The screenshots in
 `board-screens/` show what a correct build looks like (phone width, 390 px). When this text and a screenshot
 disagree, this text is right.
@@ -12,7 +12,7 @@ disagree, this text is right.
 2. Write the board as **one HTML file** named `job-swipe.html` in the working directory: inline style and inline
    script, no build step, no frameworks, no external file except the two pdf.js files listed under
    [CV viewer](#cv-viewer).
-3. Put `Board spec version: 0.5.1` (this file's version) into the page as the value shown in the preferences
+3. Put `Board spec version: 0.5.2` (this file's version) into the page as the value shown in the preferences
    screen's "Board version" row.
 4. Go through the [acceptance checklist](#acceptance-checklist). Fix every item that fails before you publish.
 5. Look at your build next to the screenshots in `board-screens/`, in light and dark. Same layout, spacing,
@@ -372,7 +372,7 @@ Check each item in the HTML before publishing:
 - [ ] CV viewer: pdf.js with the verified worker, the simple-preview fallback, the missing-file and network texts,
       the focus trap, Escape, and focus returning to "Open CV".
 - [ ] Downloads through the `downloads` capability, with the browser-link fallback.
-- [ ] Preferences: brief save, the "Ask why when I pass on a job" checkbox, the schedule rows with "Board version" 0.5.1.
+- [ ] Preferences: brief save, the "Ask why when I pass on a job" checkbox, the schedule rows with "Board version" 0.5.2.
 - [ ] Every control is at least 44 px tall except the small text buttons (Undo, Back, Open CV, tabs, the strip's "Not now" and
       "Don't ask again").
 - [ ] While the strip asks, ✕ and ♥ are fully on screen at 390 × 844.

@@ -53,7 +53,7 @@ Tailored CVs need LaTeX and poppler where Claude builds them. If they're missing
 
 **3. Check that it runs on its own**
 
-Open **Scheduled tasks** in Claude and open each "Job Swipe" task. If **Automatically approve** is off, turn it on. Otherwise the task waits for you to click "allow" instead of running on its own. (Claude tells you at the end of setup if this is needed.)
+Open **Scheduled tasks** in Claude and open each "Job Swipe" task. With **Automatically approve** off (the safest setting), each run waits for you to click "allow". If you'd rather the runs finish on their own, turn it on. It's your choice; Claude never turns it on for you.
 
 Job Swipe needs the plugin installed: the scheduled tasks run it from there, and never download instructions from anywhere else. If a task runs somewhere the plugin isn't, it sends you a notification saying so and changes nothing.
 
