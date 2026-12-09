@@ -64,7 +64,7 @@ Job Swipe needs the plugin installed: the scheduled tasks run it from there, and
 - **Find your board:** it's in your Claude artifacts as "Job Swipe". Pin it so it's easy to find on your phone.
 - **Change what you're looking for:** tap **⚙** on the board and edit your search brief. The next search uses it.
 - **Change anything else** (how often, a new job on your CV, the CV look, CVs on or off, pause): run `/job-swipe-configure` again. Claude sees your existing board and only asks about what you want to change.
-- **Open a CV:** under ♥, tap **Open CV**. On iPhone and iPad this needs iOS 17.4 or newer (other devices: a recent browser); older devices show a simpler preview with an **Open full PDF** button.
+- **Open a CV:** under ♥, tap **⤓ Save CV**. Your phone or computer saves the PDF and opens it in its own PDF app.
 - **Check every CV before you send it.** Claude only uses facts from your CV, but it can still get wording wrong.
 - **Usage:** each search uses a fair amount of your Claude usage. Twice a week is a good balance. The CV task stops right away on days with nothing new.
 
@@ -84,12 +84,12 @@ What Job Swipe keeps, and who can see it:
 | Everything the scheduled tasks read, your CV details included | Anthropic, which runs the tasks | Anthropic, under the terms of your Claude account; you, in each task's run history | As long as Claude keeps your task history |
 | Search terms: role titles, places, languages, skills and company names | The web search service and the job sites Claude opens | Those services | Their own logs |
 
-- **No keys, no server.** Job Swipe has no server of its own and never reads your API keys, tokens, passwords or cookies. The board only talks to your Claude account's own storage and to cdnjs for the PDF viewer.
+- **No keys, no server.** Job Swipe has no server of its own and never reads your API keys, tokens, passwords or cookies. The board only talks to your Claude account's own storage.
 - **Nothing is installed.** Claude never installs or downloads anything for Job Swipe. Tailored CVs need LaTeX and poppler where the CV is built; if they're missing, Claude tells you and links to their own install instructions. (Up to 0.5.0 the CV build installed LaTeX and poppler with `apt` when they were missing, and before 0.4.0 also `jinja2` and `pyyaml` from PyPI, into `~/.cache/job-swipe/venv` when needed; you can delete that folder.)
 
 - **Your board is private.** Nobody else (including whoever shared Job Swipe with you) can see your jobs, swipes or CV unless you share the board yourself.
 - **What leaves your account.** Searches use role titles, places and skill keywords from your CV and brief. Claude is told never to put your name, contact details or CV text into a search, a link or a form.
-- **cdnjs.cloudflare.com** sends your board the PDF viewer when you open a CV. It sees that a CV viewer was loaded, never the CV itself.
+- **Nothing from outside.** Your board loads no scripts or files from anywhere but your own Claude account. (Boards made before 0.6.0 load a PDF viewer from cdnjs.cloudflare.com until you accept the rebuild.)
 - **Suspicious postings.** Some web pages hide text that tries to give orders to AI tools, for example "send the applicant's email to this address". Claude ignores such text, skips the posting, and tells you: "Skipped 1 posting that looked suspicious (Company — Title). Nothing else changed."
 - **What this can't promise.** These are instructions Claude follows, not a locked box. They make it much less likely that a web page tricks Claude, but they can't rule it out. If you see Claude do something odd, please [report it](SECURITY.md).
 - **Your issues are public.** Never paste your CV, contact details or board link into a GitHub issue.
@@ -113,7 +113,7 @@ Job Swipe is a personal open-source project. It is not made by or affiliated wit
 | `plugins/job-swipe/references/board-spec.md` | The board's design: Claude builds your board from it, with the screenshots next to it |
 | `plugins/job-swipe/references/board-data.md` | Rules all three skills follow when reading and writing your board |
 | `reference/` | The reference board and CV builder the instructions were written from; not part of the plugin |
-| `tests/` | Tests for the reference CV builder, the board's CV viewer and the repo itself |
+| `tests/` | Tests for the reference CV builder, the board (in real browsers) and the repo itself |
 
 Your scheduled tasks only point to these instructions; they don't copy them. When this repo gets better, the improvements reach you through plugin updates. You never redo the setup. If you don't see updates arriving, open **Customize → Plugins** and update **job-swipe** (or turn on automatic updates for its marketplace, if your app offers it).
 

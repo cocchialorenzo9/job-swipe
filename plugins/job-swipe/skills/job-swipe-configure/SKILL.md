@@ -105,7 +105,7 @@ Ask: "Shall I build it like this?" Build nothing until they say yes. Changes →
 - The board is in their Claude artifacts as "Job Swipe": pin it, and use the Claude phone app to swipe.
 - Right = interested, left = not, "Already applied" on the card for jobs they applied to elsewhere; a short "why" note makes the next search smarter.
 - ⚙ on the board shows their search brief, and they can edit it there any time.
-- Liked jobs get a CV under ♥ ("Open CV") the next time the CV task runs (tell them when, from their CV
+- Liked jobs get a CV under ♥ ("Save CV", which opens it in their phone's or computer's own PDF app) the next time the CV task runs (tell them when, from their CV
   schedule, e.g. "weekday evenings, so a job liked on Saturday gets its CV on Monday"); each CV is deleted
   7 days after it's made, and turning CVs off or pausing deletes them all.
 - Changed your mind? ♥ → "Passed" lists every job you swiped left on, with "Move to interested".

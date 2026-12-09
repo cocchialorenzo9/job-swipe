@@ -1,11 +1,10 @@
 """Repo-wide facts a release depends on: manifests parse, the version agrees everywhere, pinned files still match."""
-import base64, hashlib, json, os, pathlib, re, subprocess, unittest, urllib.request
+import json, os, pathlib, re, subprocess, unittest
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 PLUGIN = REPO / "plugins/job-swipe"
 BOARD = REPO / "reference/board/job-swipe.html"  # the reference board: never shipped
 SPEC = PLUGIN / "references/board-spec.md"
-NETWORK = os.environ.get("NETWORK") == "1" or os.environ.get("CI") == "true"
 VERSION_BASE = os.environ.get("VERSION_BASE")  # git ref to compare against, e.g. origin/main (set by CI)
 
 
@@ -121,30 +120,20 @@ class DirectoryFileTypeTest(unittest.TestCase):
                     self.assertTrue(f.name == "plugin.json" or f.suffix.lower() in self.IMAGES, f.name)
 
 
-class PdfjsPinTest(unittest.TestCase):
-    def pins(self):
+class NoOutsideCodeTest(unittest.TestCase):
+    """The board loads nothing from outside the person's Claude account (no CDN scripts since 0.6.0)."""
+    def test_reference_board_loads_nothing_from_outside(self):
         html = BOARD.read_text(encoding="utf-8")
-        return re.findall(r'url:\s*"(https://cdnjs[^"]+)",\s*sha384:\s*"(sha384-[^"]+)"', html)
+        for pattern in (r"<script[^>]*\bsrc=", r"<link\b", r"@import", r"cdnjs", r"\bintegrity\b", r"import\(",
+                        r"new Worker"):
+            with self.subTest(pattern):
+                self.assertIsNone(re.search(pattern, html, re.I))
 
-    def test_spec_pins_the_same_files_as_the_reference_board(self):
+    def test_spec_names_no_outside_files(self):
         spec = SPEC.read_text(encoding="utf-8")
-        for url, sha in self.pins():
-            with self.subTest(url):
-                self.assertRegex(spec, re.escape(url) + r"`\s*\|\s*`" + re.escape(sha) + "`")
-
-    def test_both_files_are_pinned_to_one_version(self):
-        pins = self.pins()
-        self.assertEqual(len(pins), 2)
-        version = re.search(r'version:\s*"([^"]+)"', BOARD.read_text(encoding="utf-8")).group(1)
-        for url, _ in pins:
-            self.assertIn("/" + version + "/", url)
-
-    @unittest.skipUnless(NETWORK, "downloads from cdnjs: set NETWORK=1 (CI does)")
-    def test_cdnjs_files_still_match_the_pinned_hashes(self):
-        for url, want in self.pins():
-            with self.subTest(url), urllib.request.urlopen(url, timeout=60) as r:
-                got = "sha384-" + base64.b64encode(hashlib.sha384(r.read()).digest()).decode()
-                self.assertEqual(got, want)
+        for word in ("cdnjs", "pdf.js", "integrity hash"):
+            with self.subTest(word):
+                self.assertNotIn(word, spec)
 
 
 if __name__ == "__main__":

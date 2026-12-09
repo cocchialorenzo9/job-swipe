@@ -55,7 +55,7 @@ python3 reference/cv/build.py plugins/job-swipe/skills/tailor-cvs/examples/maste
 
 It must report `Pages: 1` and `ATS text check: OK`.
 
-The board's CV viewer has browser tests (Chromium desktop, WebKit phone):
+The board has browser tests (Chromium desktop, WebKit phone), including every way "Save CV" can fail:
 
 ```bash
 pip install -r tests/board/requirements.txt && python3 -m playwright install chromium webkit
@@ -63,8 +63,9 @@ python3 -m unittest tests.board.test_board_visual
 ```
 
 Screenshots land in `tests/board/out/`. The spec's own screenshots come from
-`python3 tests/board/capture_spec_screens.py`, which writes `plugins/job-swipe/references/board-screens/`. The repo checks (`tests/test_repo_consistency.py`) also download the pinned
-pdf.js files and compare their hashes when `NETWORK=1` (always in CI).
+`python3 tests/board/capture_spec_screens.py`, which writes `plugins/job-swipe/references/board-screens/`.
+The board must load nothing from outside its own origin: the browser tests fail on any outside request, and
+`tests/test_repo_consistency.py` checks the HTML and the spec.
 
 ## Trying a skill change safely
 

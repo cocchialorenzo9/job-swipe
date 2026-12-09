@@ -1,15 +1,23 @@
 # Changelog
 
-## 0.5.2
+## 0.6.0
 
-Clearer for people deciding whether to install it, and for the plugin directory's review.
+CVs now open in your own PDF app, and the board loads nothing from outside your Claude account.
 
-- **A short README in the plugin**: what Job Swipe does, three things to try, what it needs and uses (including
-  the pdf.js viewer from cdnjs), and what to do when something goes wrong.
+- **"⤓ Save CV" replaces "Open CV" and "⤓ Download".** One button saves the PDF, and your phone or computer opens it
+  in its own PDF app. The viewer inside the board, and the pdf.js library it loaded from cdnjs, are gone, so the
+  board no longer loads anything from outside your Claude account.
+- **Clearer messages when a CV can't be saved.** A missing CV, a connection problem and a device that can't save
+  each get their own line under the CV, and a connection problem is never reported as a deleted CV (the old
+  download button said "CV not found" for both).
+- **A short README in the plugin**: what Job Swipe does, three things to try, what it needs and uses, and what to do
+  when something goes wrong.
 - **"Automatically approve" is your choice.** Setup now says that approving each scheduled run yourself is the
   safest setting and that you can keep it. Claude never turns it on for you.
 - Wording only: older changelog entries no longer name package tools, and the check for outdated scheduled-task
   prompts is described in plain words.
+- Boards made with an earlier version keep working, with their old viewer. Run `/job-swipe-configure` and accept
+  the rebuild to get the new CV button.
 
 ## 0.5.1
 

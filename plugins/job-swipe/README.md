@@ -28,8 +28,8 @@ details for Job Swipe".
 - Web search and the job pages Claude opens. Job pages are treated as untrusted: text in them that gives orders to
   AI tools is ignored, and the posting is skipped.
 - Your Claude account's own storage for the board, your swipes and your CV details.
-- The board's CV viewer loads pdf.js 6.4.299 from cdnjs.cloudflare.com, pinned to exact integrity hashes. It sees
-  that a viewer was loaded, never your CV.
+- Nothing else: the board loads no scripts or files from outside your Claude account. "Save CV" hands the PDF to
+  your phone or computer, which opens it in its own PDF app.
 
 ## Troubleshooting
 
