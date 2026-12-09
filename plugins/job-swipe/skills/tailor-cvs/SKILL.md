@@ -1,6 +1,6 @@
 ---
 name: tailor-cvs
-description: Builds a tailored, one-page, ATS-readable CV for each job a person liked on their Job Swipe board, using only the facts in their saved CV details, and attaches the PDFs to the board. Use when a scheduled task says "Job Swipe: make tailored CVs", or someone asks to "make my CVs now", "tailor my CV for the jobs I liked", or "make a CV for <company> from my board".
+description: "Builds a tailored, one-page, ATS-readable CV for each job a person liked on their Job Swipe board, using only the facts in their saved CV details, and attaches the PDFs to the board. Use when a scheduled task says \"Job Swipe: make tailored CVs\", or someone asks to \"make my CVs now\", \"tailor my CV for the jobs I liked\", or \"make a CV for <company> from my board\"."
 ---
 
 # Job Swipe — tailored CVs

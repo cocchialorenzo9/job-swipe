@@ -87,6 +87,29 @@ class DirectoryFileTypeTest(unittest.TestCase):
                 with self.subTest(f"{f.relative_to(REPO)}:{n}"):
                     self.assertFalse("git clone" in line and "://" in line, "clones code or instructions")
 
+    def test_yaml_and_skill_frontmatter_parse_strictly(self):
+        import yaml  # the directory's checker is stricter than Claude Code: "a: b: c" unquoted is refused
+        for f in self.shipped():
+            if f.suffix.lower() in {".yaml", ".yml"}:
+                text = f.read_text(encoding="utf-8")
+            elif f.name == "SKILL.md":
+                text = f.read_text(encoding="utf-8").split("---\n")[1]
+            else:
+                continue
+            with self.subTest(str(f.relative_to(REPO))):
+                yaml.safe_load(text)
+                for n, line in enumerate(text.splitlines(), 1):
+                    self.assertNotRegex(line, r"\S\s+#", f"line {n}: put the comment on its own line")
+
+    def test_no_install_commands(self):
+        install = re.compile(r"\b(apt(-get)?|brew|pip3?|npm|pnpm|yarn|uv|cargo|gem)\s+(install|add)\b|\|\s*(ba|z)?sh\b")
+        for f in self.shipped():
+            if f.suffix.lower() in self.IMAGES or f.name == "CHANGELOG.md":
+                continue
+            for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+                with self.subTest(f"{f.relative_to(REPO)}:{n}"):
+                    self.assertNotRegex(line, install, "link to the tool's own install page instead")
+
     def test_only_the_plugins_own_manifest_folder(self):
         for f in self.shipped():
             parts = f.relative_to(PLUGIN).parts

@@ -6,6 +6,8 @@
   missing. Now it stops, says which tools are missing and links to their own install instructions (TeX Live,
   MacTeX, poppler). This keeps the plugin within the Claude plugin directory policy. Where those tools aren't
   available, scheduled CV builds fail and the notification says what's missing.
+- **Skill descriptions are now quoted**, so stricter YAML readers accept them. Same text. The example CV files
+  keep their comments on separate lines.
 
 ## 0.5.0
 

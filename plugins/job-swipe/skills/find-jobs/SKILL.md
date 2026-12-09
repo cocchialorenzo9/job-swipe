@@ -1,6 +1,6 @@
 ---
 name: find-jobs
-description: Searches the web for new job openings that match a person's Job Swipe brief and swipe history, verifies them on the company's own site, and adds them as cards to their Job Swipe board. Use when a scheduled task says "Job Swipe: find new jobs", or someone asks to "find me jobs now", "refresh my Job Swipe board", or "run the job search".
+description: "Searches the web for new job openings that match a person's Job Swipe brief and swipe history, verifies them on the company's own site, and adds them as cards to their Job Swipe board. Use when a scheduled task says \"Job Swipe: find new jobs\", or someone asks to \"find me jobs now\", \"refresh my Job Swipe board\", or \"run the job search\"."
 ---
 
 # Job Swipe — find jobs
