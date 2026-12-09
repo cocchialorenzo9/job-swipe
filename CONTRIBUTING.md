@@ -19,7 +19,7 @@ reference/ (never shipped)
                        └─ cv/build.py                  the reference CV builder: what cv-build.md describes
 ```
 
-The plugin folder ships only Markdown, text, JSON, YAML and its listing icon: the Claude plugin directory refuses code from
+The plugin folder ships only Markdown, text, JSON and YAML, no images: the Claude plugin directory refuses code from
 publishers that aren't Verified organizations (see `docs/adr/0001-markdown-only-plugin.md`). A test fails if any
 other file type lands under `plugins/`. Code that helps build or check the plugin goes in `reference/` or `tests/`.
 
@@ -65,7 +65,8 @@ python3 -m unittest tests.board.test_board_visual
 
 Screenshots land in `tests/board/out/`. The spec's own screenshots come from
 `python3 tests/board/capture_spec_screens.py`, which writes `reference/board/screens/`. They stay outside the
-plugin: the plugin ships no image except its listing icon.
+plugin: the plugin ships no images. The listing icon is kept at `reference/plugin-icon.png` until it's
+needed again.
 The board must load nothing from outside its own origin: the browser tests fail on any outside request, and
 `tests/test_repo_consistency.py` checks the HTML and the spec.
 
