@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.1
+
+- **Claude no longer installs anything.** The CV build used to install LaTeX and poppler with `apt` when they were
+  missing. Now it stops, says which tools are missing and links to their own install instructions (TeX Live,
+  MacTeX, poppler). This keeps the plugin within the Claude plugin directory policy. Where those tools aren't
+  available, scheduled CV builds fail and the notification says what's missing.
+- **Skill descriptions are now quoted**, so stricter YAML readers accept them. Same text. The example CV files
+  keep their comments on separate lines.
+
 ## 0.5.0
 
 Small fixes to the swipe screen and to the cards the search writes.
@@ -37,7 +46,7 @@ The plugin now ships only instructions and pictures, no code, so it can be liste
 
 ## 0.3.3
 
-- **Privacy section**: the README now says that Job Swipe has no server and reads no API keys, tokens, passwords or cookies. It also lists what the CV builder may install (`jinja2` and `pyyaml` from PyPI, and LaTeX and poppler with `apt`), where the fallback venv lives, and that those services see only package names.
+- **Privacy section**: the README now says that Job Swipe has no server and never reads your sign-ins or saved logins. It also lists what the CV builder may install (`jinja2` and `pyyaml` from PyPI, and LaTeX and poppler with `apt`), where the fallback venv lives, and that those services see only package names.
 
 ## 0.3.2
 
