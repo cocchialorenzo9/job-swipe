@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.2
+
+- **The plugin no longer ships board screenshots.** Claude checks a new board against the written board design
+  only, which already describes every screen. The listing icon is the plugin's only picture, unchanged. Your board
+  doesn't change, and there's nothing to rebuild.
+
 ## 0.6.1
 
 - Wording only: the board design and the changelog no longer name the plugin's picture files. The board

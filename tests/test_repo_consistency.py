@@ -78,6 +78,12 @@ class DirectoryFileTypeTest(unittest.TestCase):
                 self.assertNotIn(b"\x00", data, "has NUL bytes")
                 data.decode("utf-8")  # raises if it isn't UTF-8
 
+    def test_only_image_is_the_listing_icon(self):
+        # The directory asks for images to be unchanged from the live version or removed: ship only the icon.
+        images = [str(f.relative_to(REPO)) for f in self.shipped() if f.suffix.lower() in self.IMAGES]
+        self.assertEqual(images, ["plugins/job-swipe/.claude-plugin/icon.png"],
+                         "the plugin ships no image except its listing icon (screenshots go in reference/)")
+
     def test_no_text_file_names_an_image(self):
         # The directory flags any shipped text that names an image or font file: it can't check those as code.
         pattern = re.compile(r"\.(png|jpe?g|gif|webp|ico|svg|woff2?|ttf|otf)\b", re.I)

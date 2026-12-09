@@ -110,7 +110,7 @@ Job Swipe is a personal open-source project. It is not made by or affiliated wit
 | `plugins/job-swipe/skills/job-swipe-configure` | The interview (in the style of [grilling](https://github.com/mattpocock/skills)), creating your board, scheduling, and later changes |
 | `plugins/job-swipe/skills/find-jobs` | The search: reads your brief and swipes, searches, checks each job is live on the company site, adds cards |
 | `plugins/job-swipe/skills/tailor-cvs` | Builds a one-page CV for each liked job (LaTeX, single column, readable by application systems) |
-| `plugins/job-swipe/references/board-spec.md` | The board's design: Claude builds your board from it, with the screenshots next to it |
+| `plugins/job-swipe/references/board-spec.md` | The board's design: Claude builds your board from it |
 | `plugins/job-swipe/references/board-data.md` | Rules all three skills follow when reading and writing your board |
 | `reference/` | The reference board and CV builder the instructions were written from; not part of the plugin |
 | `tests/` | Tests for the reference CV builder, the board (in real browsers) and the repo itself |

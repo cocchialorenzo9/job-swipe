@@ -1,9 +1,7 @@
 # Board spec
 
-**Board spec version: 0.6.1.** This file describes a Job Swipe board completely: what it shows, what it looks like,
-what it stores and how it behaves. `/job-swipe-configure` builds each person's board from it. The screenshots in
-`board-screens/` show what a correct build looks like (phone width, 390 px). When this text and a screenshot
-disagree, this text is right.
+**Board spec version: 0.6.2.** This file describes a Job Swipe board completely: what it shows, what it looks like,
+what it stores and how it behaves. `/job-swipe-configure` builds each person's board from it.
 
 ## How to build a board
 
@@ -12,11 +10,12 @@ disagree, this text is right.
 2. Write the board as **one HTML file** named `job-swipe.html` in the working directory: inline style and inline
    script, no build step, no frameworks, and no external files: nothing is loaded from outside the person's
    Claude account.
-3. Put `Board spec version: 0.6.1` (this file's version) into the page as the value shown in the preferences
+3. Put `Board spec version: 0.6.2` (this file's version) into the page as the value shown in the preferences
    screen's "Board version" row.
 4. Go through the [acceptance checklist](#acceptance-checklist). Fix every item that fails before you publish.
-5. Look at your build next to the screenshots in `board-screens/`, in light and dark. Same layout, spacing,
-   colours and text. Small differences in font rendering are fine, missing or moved parts are not.
+5. Look at your build at phone width (390 px), in light and dark, and check it against the "Look" and "Screens"
+   sections of this spec: layout, spacing, colours and text. Small differences in font rendering are fine,
+   missing or moved parts are not.
 6. Publish with the Artifact tool: `icon` "briefcase", `description` "My job feed: swipe right on jobs I like.",
    `capabilities` `{"db": {}, "assets": {}, "downloads": true}`.
 
@@ -338,8 +337,8 @@ Check each item in the HTML before publishing:
       interested" actions, the empty texts.
 - [ ] "Save CV" through the `downloads` capability, with the browser-link fallback, and the three failure lines
       (a network error is never called a deletion).
-- [ ] Preferences: brief save, the "Ask why when I pass on a job" checkbox, the schedule rows with "Board version" 0.6.1.
+- [ ] Preferences: brief save, the "Ask why when I pass on a job" checkbox, the schedule rows with "Board version" 0.6.2.
 - [ ] Every control is at least 44 px tall except the small text buttons (Undo, Back, Save CV, tabs, the strip's "Not now" and
       "Don't ask again").
 - [ ] While the strip asks, ✕ and ♥ are fully on screen at 390 × 844.
-- [ ] Looks like the screenshots in `board-screens/` in light and dark at 390 px wide, with no sideways scrolling.
+- [ ] Matches this spec in light and dark at 390 px wide, with no sideways scrolling.
