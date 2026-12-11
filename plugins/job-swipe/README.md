@@ -1,7 +1,7 @@
 # Job Swipe
 
 Your own job feed, run by Claude. On a schedule, Claude searches the web for jobs that match a brief you agreed on,
-checks each one on the company's own site, and adds it as a card to your private **Job Swipe board** (a claude.ai
+checks each one on the company's own site, and adds it as a card to your private **Job Swipe board** (a Claude
 artifact). You swipe right or left on your phone. For every job you like, Claude can build a one-page CV from the
 facts in your real CV, and attach it to the board.
 
@@ -13,15 +13,14 @@ facts in your real CV, and attach it to the board.
 3. **Make CVs now:** "Make my CVs now". Claude builds a tailored CV for each job you swiped right on
    and attaches it to the board.
 
-Other things you can say: "change my Job Swipe settings", "search less often", "pause Job Swipe", "update my CV
+Other things you can say: "change my Job Swipe setup", "search less often", "pause Job Swipe", "update my CV
 details for Job Swipe".
 
 ## What it needs
 
 - A paid Claude plan, with web search and code execution turned on.
-- For tailored CVs only: LaTeX (with the Latin Modern fonts) and poppler where Claude builds the CV. Job Swipe never
-  installs anything. If they're missing, Claude says which ones and links to their own install pages:
-  TeX Live (https://tug.org/texlive/), MacTeX (https://tug.org/mactex/) and poppler (https://poppler.freedesktop.org/).
+- For tailored CVs only: LaTeX (a distribution such as TeX Live or MacTeX, with the Latin Modern fonts) and poppler
+  where Claude builds the CV. Job Swipe never adds software itself. If they're missing, Claude says which ones are missing.
 
 ## What it uses
 
@@ -37,9 +36,9 @@ details for Job Swipe".
   "Automatically approve", each run waits for you to approve it.
 - **"Missing tools" in a CV notification:** LaTeX or poppler isn't available where the CV was built. See
   "What it needs".
-- **"Job Swipe isn't installed where this task runs":** install the plugin in that place, or run
+- **"Job Swipe isn't available where this task runs":** add the plugin in that place, or run
   `/job-swipe-configure` again.
 - **Something else looks wrong:** run `/job-swipe-configure` and say what you'd like to fix. Security problems:
-  https://github.com/cocchialorenzo9/job-swipe/blob/main/SECURITY.md
+  see the security policy on the Job Swipe project page.
 
-Privacy: https://github.com/cocchialorenzo9/job-swipe#your-data-and-privacy · License: MIT
+Privacy: see "Your data and privacy" on the Job Swipe project page. License: MIT

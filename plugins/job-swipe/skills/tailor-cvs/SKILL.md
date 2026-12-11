@@ -70,7 +70,7 @@ d. Build it as `references/cv-build.md` says, every step, including the escape t
    commands and the locked-down compile. Missing tools → count it as a failed build, and pass the "Missing tools"
    message on when you notify.
    The report must say `ATS text check: OK` and a page count within the limit (`style.max_pages`, default 1).
-   Render once (`pdftoppm -r 70 -png <pdf> prev`) and look: no orphan one-word lines, nothing important
+   Render each page once as a small image and look: no orphan one-word lines, nothing important
    dropped. Fix the spec, not the facts, and rebuild if needed.
 e. Upload the PDF to the board: Artifact `upload_asset` with `url` = board URL and `file_path` = the PDF.
    Store the returned asset id as `cvAssetId` and its url as `cvUrl`, exactly as given.

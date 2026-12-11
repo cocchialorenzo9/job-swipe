@@ -10,14 +10,13 @@ plain, warm, short messages. Never mention YAML, LaTeX, JSON, databases, cron, s
 "your search brief", "your CV details", "your schedule".
 
 Files (paths relative to this SKILL.md):
-- `references/grilling.md` — HOW to interview (rounds, question format, facts vs decisions). Read it first.
+- `references/interview.md` — HOW to interview (one question at a time, progress count, facts vs decisions). Read it first.
 - `references/design-tree.md` — WHAT to cover, in which order, with recommended defaults.
 - `references/brief-template.md` — the search brief format.
 - `references/task-prompts.md` — the scheduled-task prompts.
 - `../../references/board-data.md` — which tools touch the board, and how to handle a refused write.
 - `../../references/board-spec.md` — how to build the board page. Its "Board spec version" is the board version.
-- `../../CHANGELOG.md` — what changed in each version (for offering a board rebuild).
-- `../../.claude-plugin/plugin.json` — the kit's `version` (stamped as `kitVersion`).
+  Its last section, "Board changes by version", lists what changed on the board in each version (for offering a board rebuild).
 - `../tailor-cvs/references/cv-build.md` — how to build a CV; `../tailor-cvs/examples/master_cv.example.yaml`
   (structure + rules for CV details, incl. `style`), `../tailor-cvs/examples/job_spec.example.yaml`.
 
@@ -37,25 +36,25 @@ Files (paths relative to this SKILL.md):
 
 Send one short message:
 - What you'll build together, in 3 lines: their board, a search on their schedule, a tailored CV per liked job.
-- How it works: "I'll ask in short rounds. Each question has my suggestion; 'yes' accepts it. You can answer by
-  number. Say 'one at a time' if you prefer."
-- Round 1 = design-tree branch A: **ask them to attach their current CV (required)** and any extra material
+- How it works: "I'll ask one question at a time, and tell you roughly how many are left. Each question has my
+  suggestion; 'yes' accepts it. Say 'a few at a time' if you prefer."
+- The first question = design-tree branch A: **ask them to attach their current CV (required)** and any extra material
   (LinkedIn PDF, portfolio/GitHub links, project write-ups, a dream job posting).
 
-Wait for the CV. Read every file and public link fully before the next round.
+Wait for the CV. Read every file and public link fully before the next question, then give your first count.
 
-## 2. Grill until the frontier is empty
+## 2. Interview until the frontier is empty
 
-Follow `references/grilling.md` over the tree in `references/design-tree.md`:
+Follow `references/interview.md` over the tree in `references/design-tree.md`:
 - Front-load the CV deep dive (branch B): you want every role, project, education detail and the numbers behind
-  achievements. Branch C (what jobs) can share rounds with B once A is done.
+  achievements. Branch C (what jobs) can come in between B's questions once A is done.
 - Branch E (CV look) only if they want tailored CVs; finish it with **E-proto**: build a sample CV from their real
   facts in the agreed style (write `master_cv.yaml` + a small spec for their #1 target role, and build it as
   `../tailor-cvs/references/cv-build.md` says; the report must say `ATS text check: OK` and stay within the page
-  limit), look at a preview yourself (`pdftoppm -r 70 -png`), send them the PDF (with your file-sharing tool, e.g. SendUserFile; if you have none, tell them where the PDF is saved so they can open it), and run
-  one look-and-feel round on what they see. Iterate up to 3 times.
+  limit), look at a small image of each page yourself, send them the PDF (with your file-sharing tool, e.g. SendUserFile; if you have none, tell them where the PDF is saved so they can open it), and ask
+  about the look and feel of what they see. Iterate up to 3 times.
 
-While grilling, keep two drafts up to date in your working directory:
+While interviewing, keep two drafts up to date in your working directory:
 - `brief.md` — the search brief (`references/brief-template.md`), in their language, only their facts and choices.
 - `master_cv.yaml` — their CV details, exactly in the structure and under the rules of
   `../tailor-cvs/examples/master_cv.example.yaml`, including `style` (from branch E), `tracks` (branch F) and
@@ -79,17 +78,15 @@ Ask: "Shall I build it like this?" Build nothing until they say yes. Changes →
 2. **Profile**: `write_db` `set` collection `profile`, doc `me`:
    `name, timezone (IANA), language (of the brief), brief (text of brief.md), pickiness ("open" | "selective" |
    "exceptional"), maxNewPerRun, searchSchedule (human text, e.g. "Monday and Thursday mornings"), cvEnabled,
-   cvSchedule (human text, omit if off), learned ([]), skippedPostings ([]), configuredAt (ISO now), boardUrl, kitVersion (the `version` in `../../.claude-plugin/plugin.json`),
-   boardVersion (the "Board spec version" in `../../references/board-spec.md`; when reusing a board, keep its old
-   value)`.
+   cvSchedule (human text, omit if off), learned ([]), skippedPostings ([]), configuredAt (ISO now), boardUrl, kitVersion (the "Board spec version" in `../../references/board-spec.md`),
+   boardVersion (the same value; when reusing a board, keep its old value)`.
 3. **CV details** (if CVs on): `write_db` `set` collection `profile`, doc `cv`:
    `{masterYaml: <full text of master_cv.yaml>, updatedAt: <ISO now>}`.
 4. **Check**: `read_db` `get` profile/me — the brief must be there.
-5. **Schedules** with `create_trigger` (their time zone as `CRON_TZ=<tz>`, minutes off the hour), prompts from
+5. **Schedules** with `create_trigger` (in their own time zone, at times a few minutes off the hour), prompts from
    `references/task-prompts.md` with BOARD_URL filled in:
-   - "Job Swipe: find jobs" — e.g. twice a week at 7:47 → `CRON_TZ=<tz> 47 7 * * 1,4`; weekdays → `1-5`;
-     weekly → `1`.
-   - "Job Swipe: tailored CVs" (if on) — e.g. `CRON_TZ=<tz> 52 17 * * 1-5`. It exits at once on days with
+   - "Job Swipe: find jobs" — e.g. twice a week, Monday and Thursday at 7:47; or weekdays; or once a week, on Monday.
+   - "Job Swipe: tailored CVs" (if on) — e.g. weekdays at 17:52. It exits at once on days with
      nothing new, so it costs little.
    Save the ids: `write_db` `update` profile/me with `searchTaskId`, `cvTaskId`.
    If a result's `permission_mode` is not "auto", tell them, as their choice: "Right now each scheduled run waits
@@ -114,33 +111,34 @@ Ask: "Shall I build it like this?" Build nothing until they say yes. Changes →
 
 1. Read profile/me (and profile/cv). Show the current setup in 4–5 lines (jobs, rhythm, CV look, last configured).
    **Board version.** If `boardVersion` is missing or older than the "Board spec version" in
-   `../../references/board-spec.md`, offer a rebuild before anything else, in one short message:
-   - What's new: the `../../CHANGELOG.md` entries newer than their version that say something about the board,
-     in 2–4 plain bullets (what they'd see or be able to do, not how it's built).
+   `../../references/board-spec.md`, and the "Board changes by version" section lists at least one version newer
+   than their `boardVersion`, offer a rebuild before anything else, in one short message (no listed change → no
+   offer: just save the new `boardVersion` and carry on):
+   - What's new: the entries in the "Board changes by version" section of `../../references/board-spec.md` that are
+     newer than their `boardVersion`, in 2–4 plain bullets (what they'd see or be able to do, not how it's built).
    - Risks: the new board is built fresh, so it can look or behave a little differently, and a small slip in the
      build could break something on it. Their jobs, swipes, notes, CVs and link stay, because the board's storage
      and URL don't change.
    - Ask: "Rebuild your board now? (yes / not now)". Not now → leave it alone and carry on; ask again next time.
    Yes → build the page from the spec as in section 4 step 1, and publish it to the **same** board URL (Artifact
-   publish with `url` = BOARD_URL; read the artifact first if your tool asks). Then `update` profile/me with the
+   publish to the same board link, passed as `url`; read the artifact first if your tool asks). Then `update` profile/me with the
    new `boardVersion`. If the publish fails, say so plainly: the old board is still there and unchanged.
    Never rebuild a board from a scheduled task.
    **Task prompts.** If a Job Swipe scheduled task's prompt (`list_triggers`) still tells the task to fetch Job Swipe from GitHub (older versions did), replace
    it with the current prompt from `references/task-prompts.md` (`update_trigger`, same schedule) and say so in one
-   line: "I updated your scheduled tasks so they only use the installed plugin."
-2. If they already said what to change, grill only that branch of the tree (plus anything it unblocks).
-   Otherwise ask one round: "What would you like to revisit? 1 jobs, 2 how often, 3 CV details (new job, new
+   line: "I updated your scheduled tasks so they only use the Job Swipe plugin."
+2. If they already said what to change, ask only about that branch of the tree (plus anything it unblocks).
+   Otherwise ask one question: "What would you like to revisit? 1 jobs, 2 how often, 3 CV details (new job, new
    achievements), 4 CV look, 5 pause or stop, 6 a full re-interview".
-3. Same rules: rounds, recommendations, facts are yours; confirm a short summary of the changes before applying.
+3. Same rules: one question at a time with a count, recommendations, facts are yours; confirm a short summary of the changes before applying.
 4. Apply only what changed:
    - Brief → `update` profile/me `brief`, `briefUpdatedAt`.
    - Rhythm → `update_trigger` (ids from profile/me, else `list_triggers`), update `searchSchedule` / `cvSchedule`
      / `maxNewPerRun` / `pickiness`.
    - CV details or look → edit the YAML from profile/cv, rebuild a sample (E-proto) if the look changed,
      `set` profile/cv.
-   - CVs on → build CV details (branches B, E, F) if missing; enable the CV task (`update_trigger` enabled=true
-     with `cvTaskId`) or create it if there is none; `cvEnabled: true`.
-     CVs off → remove stored CVs (below), `update_trigger` enabled=false, `cvEnabled: false`. Then ask once
+   - CVs on → build CV details (branches B, E, F) if missing; turn the CV task on with `update_trigger` (using `cvTaskId`) or create it if there is none; `cvEnabled: true`.
+     CVs off → remove stored CVs (below), turn it off with `update_trigger`, `cvEnabled: false`. Then ask once
      whether to delete their CV details too; if yes, `set` profile/cv to `{deletedAt: <ISO now>}`.
    - Pause/stop → remove stored CVs (below), then disable both tasks.
    - Delete everything → only if they explicitly ask, after saying it can't be undone: remove stored CVs, delete

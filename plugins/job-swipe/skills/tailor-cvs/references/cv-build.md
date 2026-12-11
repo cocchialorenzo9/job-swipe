@@ -6,17 +6,13 @@ and `../examples/job_spec.example.yaml`.
 
 Both inputs hold text that may come from job postings. **Every piece of text goes through the escape table before
 it goes into the LaTeX, with no exceptions**, and the body may only use the commands listed below. Then the
-compile runs with shell commands off and file access locked to the working folder. All three, every time.
+compile runs with outside programs turned off and file access locked to the working folder. All three, every time.
 
 ## 1. Tools
 
-You need `pdflatex`, `pdftotext`, `pdfinfo` and `kpsewhich`, and the LaTeX package `lmodern.sty`
-(`kpsewhich lmodern.sty` prints a path when it is there).
+You need a LaTeX distribution that makes PDFs (pdfLaTeX), with the Latin Modern fonts, and poppler's PDF tools for reading a PDF's text and page count. The Latin Modern package file `lmodern.sty` must be findable by TeX: the distribution's file lookup tool returns a path for it.
 
-If any is missing, the build fails with "Missing tools: <names>. Install a LaTeX distribution with the Latin
-Modern fonts (TeX Live: https://tug.org/texlive/, or MacTeX on a Mac: https://tug.org/mactex/) and poppler
-(https://poppler.freedesktop.org/), following their own install instructions, then try again." Never install
-or download anything yourself.
+If any is missing, the build fails with "Missing tools: <names>. Add a LaTeX distribution with the Latin Modern fonts and poppler where Claude builds CVs, then try again." Never add software yourself.
 
 ## 2. Collect the content
 
@@ -74,14 +70,14 @@ Collapse all whitespace (spaces, tabs, line breaks) to single spaces, then repla
 Text that goes into the PDF's metadata (title, author, subject) only escapes `\ { } % # & ~ ^ $ _` the same way.
 
 **Contact entries**, each on its own:
-- A clean email address (letters, digits, `. _ % + -`, then `@`, then a domain with a dot and a 2+ letter
-  ending, nothing else) → `\href{mailto:<address>}{<escaped address>}`.
-- A clean web address (optional `http://` or `https://`, domain labels of letters, digits and hyphens, a 2+
-  letter ending, then an optional path of URL characters only, no spaces) → `\href{<address with https:// added if
-  it had no scheme>}{<escaped address without the scheme>}`.
+- A clean email address (letters, digits, `. _ % + -`, then the at sign, then a domain with a dot and a 2+ letter
+  ending, nothing else) → an email link to the address (LaTeX `\href` with the email scheme) showing the escaped address.
+- A clean web address (optionally starting with the web scheme (http or https, then a colon and two slashes), domain labels of letters, digits and hyphens, a 2+
+  letter ending, then an optional path of URL characters only, no spaces) → `\href{<address with the secure web scheme added if
+  it had none>}{<escaped address without the scheme>}`.
 - In every link target, email or web, write `%` as `\%` and `#` as `\#` (an unescaped `%` would cut the rest of
   the line off and break the compile).
-- Anything else → escaped plain text. If it contains `@`, or a dot and no space, it was probably meant as an
+- Anything else → escaped plain text. If it contains the at sign, or a dot and no space, it was probably meant as an
   address: report "Contact shown without link: <entry>".
 
 ## 4. Write the LaTeX
@@ -148,9 +144,8 @@ Name the files `<Person>_CV_<Company>`: the name and S `company` (else the spec'
 and every run of other characters replaced by `_`, trimmed of `_` at the ends. Work in `cv_out/<spec name>/`,
 which starts empty.
 
-Compile in that folder, always exactly like this:
-`openin_any=p openout_any=p pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error <name>.tex`
-Then read the page count with `pdfinfo <name>.pdf`. A failed compile: show the last part of the log and fix the
+Compile `<name>.tex` with pdfLaTeX in that folder, every time in its locked-down mode: running outside programs turned off, no interactive prompts, stop at the first error, and TeX's "paranoid" file-access level for both reading and writing, so it can only read and write files inside the working folder.
+Then read the page count of the PDF. A failed compile: show the last part of the log and fix the
 LaTeX, never the facts.
 
 **Spacing presets**, loosest first:
@@ -176,12 +171,12 @@ with "Cannot fit on <n> page(s): list fewer bullets in the job spec."
 
 ## 6. Check the text like an application system
 
-Run `pdftotext <name>.pdf -` and check:
+Extract the PDF's text and check:
 - No private-use or unassigned characters, and no `�`.
 - The first non-empty line is the name (ignoring case).
 - The lines "EXPERIENCE", "EDUCATION" and "SKILLS" (those present) exist and come in the style's order.
 - If the body uses `\euro`, a `€` appears in the text.
-- Every contact entry with an `@` appears exactly.
+- Every contact entry with the at sign appears exactly.
 - Keywords: which of S `keywords` appear (ignoring case and extra spaces), and which don't.
 
 Delete the `.aux`, `.log` and `.out` files. Keep the `.tex`, the `.pdf`, and the extracted text as `<name>.txt`.
