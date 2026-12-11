@@ -21,7 +21,7 @@ header:
 style:
   # classic (LaTeX Latin Modern) | charter | palatino | sans (Helvetica-like)
   font: classic
-  # hex colour for links (and headings if color_headings); 000000 = all black
+  # a six-digit colour code; black means all black
   accent: 1B6FB0
   color_headings: false
   # upper | as_written

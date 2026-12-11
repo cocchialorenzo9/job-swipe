@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.3
+
+- Wording only: the CV build guide no longer uses text the plugin directory's checker reads as variables, shell
+  commands or character codes. Field lookups, the file name pattern, the report lines and the default accent colour
+  are described in words, and the locked-down compile is described without naming its settings. The CV comes out the
+  same. The scheduled-task prompts and the setup steps say "the board link" instead of a capitalised placeholder, and
+  setup no longer names a specific file-sharing tool. Your board doesn't change, and there's nothing to rebuild.
+
 ## 0.7.2
 
 - Wording only: the CV build guide and the other plugin files no longer use code-like text the plugin directory's

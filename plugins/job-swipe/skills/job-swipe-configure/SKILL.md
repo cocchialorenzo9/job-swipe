@@ -52,7 +52,7 @@ Follow [interview guide](references/interview.md) over the tree in [design tree]
 - Branch E (CV look) only if they want tailored CVs; finish it with **E-proto**: build a sample CV from their real
   facts in the agreed style (write the CV details file plus a small spec for their #1 target role, and build it as
   [CV build guide](../tailor-cvs/references/cv-build.md) says; the report must say `ATS text check: OK` and stay within the page
-  limit), look at a small image of each page yourself, send them the PDF (with your file-sharing tool, e.g. SendUserFile; if you have none, tell them where the PDF is saved so they can open it), and ask
+  limit), look at a small image of each page yourself, send them the PDF (with your file-sharing tool; if you have none, tell them where the PDF is saved so they can open it), and ask
   about the look and feel of what they see. Iterate up to 3 times.
 
 While interviewing, keep two drafts up to date in your working directory:
@@ -75,7 +75,7 @@ Ask: "Shall I build it like this?" Build nothing until they say yes. Changes →
 
 1. **Board** (skip if reusing an empty one): build the board page from [board design](../../references/board-spec.md),
    following its "How to build a board" steps: the acceptance checklist and the look check come before
-   publishing. Publish it as the spec says. Keep the returned URL as BOARD_URL.
+   publishing. Publish it as the spec says. Keep the returned address as the board link.
 2. **Profile**: `write_db` `set` collection `profile`, doc `me`:
    `name, timezone (IANA), language (of the brief), brief (text of the brief file), pickiness ("open" | "selective" |
    "exceptional"), maxNewPerRun, searchSchedule (human text, e.g. "Monday and Thursday mornings"), cvEnabled,
@@ -85,13 +85,13 @@ Ask: "Shall I build it like this?" Build nothing until they say yes. Changes →
    an object with masterYaml (the full text of the CV details file) and updatedAt (ISO now).
 4. **Check**: `read_db` `get` profile/me — the brief must be there.
 5. **Schedules** with `create_trigger` (in their own time zone, at times a few minutes off the hour), prompts from
-   [task prompts](references/task-prompts.md) with BOARD_URL filled in:
+   [task prompts](references/task-prompts.md) with the board link filled in:
    - "Job Swipe: find jobs" — e.g. twice a week, Monday and Thursday at 7:47; or weekdays; or once a week, on Monday.
    - "Job Swipe: tailored CVs" (if on) — e.g. weekdays at 17:52. It exits at once on days with
      nothing new, so it costs little.
    Save the ids: `write_db` `update` profile/me with `searchTaskId`, `cvTaskId`.
    Tell them: "Each scheduled run may ask you to approve it first."
-6. **First batch** (if they said yes in G1): follow [job search skill](../find-jobs/SKILL.md) for BOARD_URL here and now (max 6
+6. **First batch** (if they said yes in G1): follow [job search skill](../find-jobs/SKILL.md) for the board link here and now (max 6
    cards, skip its notification step).
 
 ## 5. Wrap up (4–6 short lines)

@@ -27,10 +27,10 @@ From the master (M) and the job spec (S):
 | Headline | S `headline`, else the chosen track's `headline`, else the headline field inside M's `header`, else none |
 | Summary | S `summary`, else the track's `summary`, else M `summary`, else none |
 | Roles and bullets | S `roles` (role id → bullet ids in order), else the track's `roles`, else every role with all its bullets. A role not listed is left out. |
-| Bullet text | S `overrides[bullet id]`, else the bullet's `variants[track]`, else its `text` |
-| Stack line under a role | S `stack[role id]`, else the role's `stack`, else none |
+| Bullet text | The job spec's `overrides` entry for that bullet id, else the bullet's `variants` entry for the track, else its `text` |
+| Stack line under a role | The job spec's `stack` entry for that role id, else the role's `stack`, else none |
 | Education | M `education`: degree, school, dates, detail |
-| Skills | One row per M `skills` entry (label, items), then "Certifications" (M `certificates`) and "Languages" (M `languages`) when present. Order rows by S `skills_order`, else the track's, else as written. S `skills_front[label]` moves those items to the front of their row, only if they are already in it: it never adds. Items are joined with ", " ("; " for Certifications). |
+| Skills | One row per M `skills` entry (label, items), then "Certifications" (M `certificates`) and "Languages" (M `languages`) when present. Order rows by S `skills_order`, else the track's, else as written. The job spec's `skills_front` entry for a row's label moves those items to the front of their row, only if they are already in it: it never adds. Items are joined with ", " ("; " for Certifications). |
 | Extra sections | M `extra_sections` (id, title, items, `bulleted`), minus S `hide_sections` |
 
 The track is S `track` when M `tracks` has it. Never put anything from M `never_list` on the CV. Never add a
@@ -41,7 +41,7 @@ fact the master doesn't have.
 | Field | Values | Default |
 |---|---|---|
 | `font` | `classic`, `charter`, `palatino`, `sans` | `classic` |
-| `accent` | 6 hex digits, with or without a leading hash sign | `1B6FB0` |
+| `accent` | six hex digits (in the person's CV details only), with or without a leading hash sign | a medium blue: red 27, green 111, blue 176 |
 | `color_headings` | true / false | false |
 | `name_case` | `upper`, `as_written` | `upper` |
 | `max_pages` | 1 or 2 | 1 |
@@ -92,7 +92,7 @@ In this order:
 |---|---|
 | Document class | `article`, options: the preset's font size, `a4paper` |
 | `geometry` | `a4paper`, top / bottom from the preset, left and right = the preset's side margin |
-| Text layer | load the glyphtounicode file, then turn the pdfgentounicode option on (value 1) |
+| Text layer | load the glyphtounicode file, then turn on the PDF text-layer option |
 | `inputenc` | `utf8` |
 | `fontenc` | `T1` |
 | `lmodern` | always |
@@ -100,10 +100,10 @@ In this order:
 | `textcomp` | always |
 | Euro command | define the euro command: classic → the texteuro command; sans → texteuro in the `lmss` family; charter and palatino → texteuro in the `lmr` family |
 | `enumitem`, `titlesec` | always |
-| `xcolor` | options `usenames,dvipsnames`; define colour `accent` from the style's hex |
+| `xcolor` | the usenames and dvipsnames options (both); define colour `accent` from the style's value (hex model), or from the default RGB values above (RGB model) |
 | `hyperref` | option `hidelinks`; then turn colorlinks on, set urlcolor and linkcolor to accent, `pdftitle` the person's name followed by " - CV", `pdfauthor` the name, `pdfsubject` the headline (metadata-escaped) |
 | Page | the pagestyle command set to empty, paragraph indent 0, tabcolsep 0, linespread as the preset says |
-| No hyphenation | hyphenpenalty and exhyphenpenalty both 10000, emergencystretch 3em (split words break keyword matching) |
+| No hyphenation | make hyphenation as costly as TeX allows (the maximum penalty, 10000, for both hyphen penalties) and give lines 3em of stretch (split words break keyword matching) |
 | Section headings | bold, ragged right, uppercase, in `accent` if `color_headings` else black, no number; a rule in the same colour under each, 3 pt closer than normal; space before / after from the preset |
 | Lists | itemize: left margin 1.4em, bullet = the textbullet command, item spacing from the preset, top 2pt, parsep 0, partopsep 0 |
 | The role command (3 arguments: title, company and place, dates) | bold title, then a space, then the textbar command followed by empty braces, then a space, then company and place, dates pushed right, end of paragraph |
@@ -135,17 +135,16 @@ rightarrow, times and approx. The href command appears only in
 the contact line, with a target made by the contact rule. Math mode appears only around those three symbols.
 
 **Before every compile**, read the body back and check every backslash against this list. Any other command (for
-example input, include, write, immediate, openin, read, catcode, def, newcommand,
-url or special) means some text wasn't escaped: stop, don't compile, and count it as a failed build with the
+example a command that reads a file, writes a file or redefines something) means some text wasn't escaped: stop, don't compile, and count it as a failed build with the
 reason "unexpected LaTeX command" followed by its name.
 
 ## 5. Compile and fit the page
 
-Name the files PERSON_CV_COMPANY: the person's name, then CV, then S `company` (else the spec's file name), each
+Name the files with the person's name, then CV, then the company, joined by underscores: the name, the letters CV, and S `company` (else the spec's file name), each
 with accents removed and every run of other characters replaced by an underscore, trimmed of underscores at the ends.
 Work in a folder named cv_out, in a subfolder named after the job spec, which starts empty.
 
-Compile the LaTeX source file (the file name above) with pdfLaTeX in that folder, every time in its locked-down mode: running outside programs turned off, no interactive prompts, stop at the first error, and TeX's "paranoid" file-access level for both reading and writing, so it can only read and write files inside the working folder.
+Compile the LaTeX source file with pdfLaTeX in that folder in its strictest safe mode: no outside programs, no prompts, stop at the first error, and the tightest file-access level for reading and writing, so only the working folder is touched.
 Then read the page count of the PDF. A failed compile: show the last part of the log and fix the
 LaTeX, never the facts.
 
@@ -168,7 +167,7 @@ list and start again at preset 1:
 5. Priority-2 bullets, the last listed first.
 
 Never drop a bullet in S `pinned` or a priority-1 bullet. Nothing left to drop and still too long: the build fails
-with "Cannot fit on N page(s): list fewer bullets in the job spec." (N is the page limit).
+with "Cannot fit within the page limit: list fewer bullets in the job spec."
 
 ## 6. Check the text like an application system
 
@@ -180,21 +179,19 @@ Extract the PDF's text and check:
 - Every contact entry with the at sign appears exactly.
 - Keywords: which of S `keywords` appear (ignoring case and extra spaces), and which don't.
 
-Delete the auxiliary, log and out files that LaTeX leaves behind. Keep the LaTeX source, the PDF, and the extracted text as a plain text file with the same name.
+Remove the helper files LaTeX leaves behind, keeping the source, the PDF and the extracted text, which is a plain text file with the same name.
 
 ## 7. Report
 
 Write these lines (also to a plain text file named report in the same folder):
 
-```text
-PDF: PATH
-Pages: N (limit MAXPAGES)
-Spacing preset: N/5
-Dropped to fit: IDS, or "nothing"
-ATS text check: OK            (or the list of problems)
-Contact shown without link: ENTRY      (one per entry, if any)
-Keywords present (HITS/TOTAL): LIST
-Keywords missing: LIST
-```
+- PDF: followed by the PDF's file name
+- Pages: the page count, then (limit and the max_pages number)
+- Spacing preset: the preset number out of 5
+- Dropped to fit: the ids dropped, or the word nothing
+- ATS text check: OK, or the list of problems
+- Contact shown without link: the entry (one line per entry, if any)
+- Keywords present: the count found out of the total, then the keywords
+- Keywords missing: the keywords
 
 A build counts as good only with "ATS text check: OK" and a page count within the limit.
