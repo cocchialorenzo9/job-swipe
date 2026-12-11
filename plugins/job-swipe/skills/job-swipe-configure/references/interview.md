@@ -1,4 +1,4 @@
-# How to run the interview ("grilling")
+# How to run the interview
 
 Inspired by Matt Pocock's `grilling` skill (MIT).
 

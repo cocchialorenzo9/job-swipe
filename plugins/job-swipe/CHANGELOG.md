@@ -6,6 +6,8 @@ Plugin text now meets the plugin directory's wording rules: no web addresses, to
 
 - **Setup asks one question at a time.** Each question starts with how many are left ("Question 4 · about 6 more"),
   and Claude updates that count as your answers open or close topics. Say "a few at a time" to get up to 3 per message.
+- **Plain words in setup.** Claude calls it "the interview" and asks which skills you'd rather not be asked about in
+  a job interview, instead of using the word "grilling".
 
 ## 0.6.2
 

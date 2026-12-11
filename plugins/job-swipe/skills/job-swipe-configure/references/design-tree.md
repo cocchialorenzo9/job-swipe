@@ -26,7 +26,7 @@ Goal: enough true detail for strong "Accomplished X, as measured by Y, by doing 
 - **B3 Projects** (side, academic, open source, volunteering): name, what it does, their part, outcome, link.
 - **B4 Education details** worth showing: grade (only if strong), thesis, relevant courses (mostly for juniors),
   exchanges, awards.
-- **B5 Skills**: confirm the list. Ask "Which of these would you NOT want to be grilled on in an interview?" →
+- **B5 Skills**: confirm the list. Ask "Which of these would you rather not be asked about in a job interview?" →
   those go to `never_list`. Ask for missing tools they use daily.
 - **B6 Extras**: certificates (with year), languages with honest level (CEFR if they know it), publications,
   awards, volunteering.
