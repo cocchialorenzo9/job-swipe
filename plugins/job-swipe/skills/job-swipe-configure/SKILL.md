@@ -10,7 +10,7 @@ plain, warm, short messages. Never mention YAML, LaTeX, JSON, databases, cron, s
 "your search brief", "your CV details", "your schedule".
 
 Files (paths relative to this SKILL.md):
-- `references/grilling.md` — HOW to interview (rounds, question format, facts vs decisions). Read it first.
+- `references/grilling.md` — HOW to interview (one question at a time, progress count, facts vs decisions). Read it first.
 - `references/design-tree.md` — WHAT to cover, in which order, with recommended defaults.
 - `references/brief-template.md` — the search brief format.
 - `references/task-prompts.md` — the scheduled-task prompts.
@@ -36,23 +36,23 @@ Files (paths relative to this SKILL.md):
 
 Send one short message:
 - What you'll build together, in 3 lines: their board, a search on their schedule, a tailored CV per liked job.
-- How it works: "I'll ask in short rounds. Each question has my suggestion; 'yes' accepts it. You can answer by
-  number. Say 'one at a time' if you prefer."
-- Round 1 = design-tree branch A: **ask them to attach their current CV (required)** and any extra material
+- How it works: "I'll ask one question at a time, and tell you roughly how many are left. Each question has my
+  suggestion; 'yes' accepts it. Say 'a few at a time' if you prefer."
+- The first question = design-tree branch A: **ask them to attach their current CV (required)** and any extra material
   (LinkedIn PDF, portfolio/GitHub links, project write-ups, a dream job posting).
 
-Wait for the CV. Read every file and public link fully before the next round.
+Wait for the CV. Read every file and public link fully before the next question, then give your first count.
 
 ## 2. Grill until the frontier is empty
 
 Follow `references/grilling.md` over the tree in `references/design-tree.md`:
 - Front-load the CV deep dive (branch B): you want every role, project, education detail and the numbers behind
-  achievements. Branch C (what jobs) can share rounds with B once A is done.
+  achievements. Branch C (what jobs) can come in between B's questions once A is done.
 - Branch E (CV look) only if they want tailored CVs; finish it with **E-proto**: build a sample CV from their real
   facts in the agreed style (write `master_cv.yaml` + a small spec for their #1 target role, and build it as
   `../tailor-cvs/references/cv-build.md` says; the report must say `ATS text check: OK` and stay within the page
-  limit), look at a small image of each page yourself, send them the PDF (with your file-sharing tool, e.g. SendUserFile; if you have none, tell them where the PDF is saved so they can open it), and run
-  one look-and-feel round on what they see. Iterate up to 3 times.
+  limit), look at a small image of each page yourself, send them the PDF (with your file-sharing tool, e.g. SendUserFile; if you have none, tell them where the PDF is saved so they can open it), and ask
+  about the look and feel of what they see. Iterate up to 3 times.
 
 While grilling, keep two drafts up to date in your working directory:
 - `brief.md` — the search brief (`references/brief-template.md`), in their language, only their facts and choices.
@@ -128,9 +128,9 @@ Ask: "Shall I build it like this?" Build nothing until they say yes. Changes →
    it with the current prompt from `references/task-prompts.md` (`update_trigger`, same schedule) and say so in one
    line: "I updated your scheduled tasks so they only use the Job Swipe plugin."
 2. If they already said what to change, grill only that branch of the tree (plus anything it unblocks).
-   Otherwise ask one round: "What would you like to revisit? 1 jobs, 2 how often, 3 CV details (new job, new
+   Otherwise ask one question: "What would you like to revisit? 1 jobs, 2 how often, 3 CV details (new job, new
    achievements), 4 CV look, 5 pause or stop, 6 a full re-interview".
-3. Same rules: rounds, recommendations, facts are yours; confirm a short summary of the changes before applying.
+3. Same rules: one question at a time with a count, recommendations, facts are yours; confirm a short summary of the changes before applying.
 4. Apply only what changed:
    - Brief → `update` profile/me `brief`, `briefUpdatedAt`.
    - Rhythm → `update_trigger` (ids from profile/me, else `list_triggers`), update `searchSchedule` / `cvSchedule`

@@ -4,6 +4,9 @@
 
 Plugin text now meets the plugin directory's wording rules: no web addresses, tool commands or setup steps in any file, this changelog and the guide included. Job sites are named, not linked. The CV compile and board link rules keep the same protections, described in words. Your board doesn't change, and there's nothing to rebuild.
 
+- **Setup asks one question at a time.** Each question starts with how many are left ("Question 4 · about 6 more"),
+  and Claude updates that count as your answers open or close topics. Say "a few at a time" to get up to 3 per message.
+
 ## 0.6.2
 
 - **The plugin no longer ships board screenshots.** Claude checks a new board against the written board design

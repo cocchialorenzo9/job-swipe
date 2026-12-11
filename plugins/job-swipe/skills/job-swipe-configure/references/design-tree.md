@@ -4,11 +4,11 @@ Branches and their order. `after:` = prerequisites (a node joins the frontier on
 "Default" = what to recommend when their material gives you no better answer. Skip any node their material
 already settles: confirm it instead of asking.
 
-## A · Material (round 1, always first)
+## A · Material (always first)
 
 - **A1 Existing CV (required).** Ask them to attach it (PDF or Word). If they truly have none: ask for their
   LinkedIn profile as PDF (LinkedIn → their profile → More → Save to PDF), or build from the interview in branch B.
-- **A2 Extra material (optional, same round).** LinkedIn PDF, portfolio / GitHub / personal site links,
+- **A2 Extra material (optional, same question).** LinkedIn PDF, portfolio / GitHub / personal site links,
   old cover letters, performance reviews, project write-ups, a job posting they'd love. More material = fewer
   questions.
 - Then: read everything (WebFetch public links). Build a first draft of the master CV in your head, and list
@@ -19,7 +19,7 @@ already settles: confirm it instead of asking.
 Goal: enough true detail for strong "Accomplished X, as measured by Y, by doing Z" bullets.
 
 - **B1 Confirm the skeleton**: roles (title, company, place, dates), education, as extracted. "Yes if right."
-- **B2 Per role, newest first** (one round can cover 1–2 roles): the 2–3 achievements they're proudest of;
+- **B2 Per role, newest first** (one role at a time; a short role can share a question with the next one): the 2–3 achievements they're proudest of;
   for each, the number behind it (money, %, time saved, users, size, rank) and what they personally did; team size
   and who they worked with; main tools. Example answers help: "e.g. 'cut report time from 2 days to 1 hour'".
   Older or less relevant roles: one achievement is enough.
@@ -57,7 +57,7 @@ Goal: enough true detail for strong "Accomplished X, as measured by Y, by doing 
 
 ## E · CV look and feel (after: D3 = yes, and B1)
 
-Ask in two rounds at most, then prove it with a real sample (E-proto).
+Keep it to a few questions, then prove it with a real sample (E-proto).
 
 - **E1 CV language**: Default the language of the jobs they target (usually English).
 - **E2 Spelling and date style**: Default US or UK spelling to match the target market; "Mar 2023 – Present".
@@ -76,7 +76,7 @@ Ask in two rounds at most, then prove it with a real sample (E-proto).
 - **E11 Photo**: not supported, on purpose — many application systems strip or mangle photos, and in many
   countries a photo can introduce bias. If they insist, say so plainly and note it; don't fake it.
 - **E-proto**: build a sample CV from their real facts, in the agreed style, aimed at their #1 target role
-  (`../../tailor-cvs/references/cv-build.md`). Send it to them (see SKILL.md, E-proto). One round: "Shall we keep this look?" plus 2–4 specific questions about what
+  (`../../tailor-cvs/references/cv-build.md`). Send it to them (see SKILL.md, E-proto). First ask "Shall we keep this look?", then 2–4 specific questions, one at a time, about what
   you see (density, colour, order, wording of the top bullets). Iterate up to 3 times.
 
 ## F · Angles (after: C1 and B2)
@@ -85,7 +85,7 @@ Ask in two rounds at most, then prove it with a real sample (E-proto).
   skill order, and which achievements go first. Default: one track per distinct role family in C1.
 - **F2 Never stretch**: confirm the rule "the CV only ever contains things you told me or your CV shows". Yes.
 
-## G · Wrap-up decisions (last round)
+## G · Wrap-up decisions (last)
 
 - **G1 First batch now?** Default yes (about 10 minutes).
 - **G2 Anything we missed?** Open question.

@@ -6,35 +6,40 @@ Interview the person until you both have the same picture of what will be built:
 look for, the rhythm, and how the CV should look. Treat it as a **design tree** (`design-tree.md`): every decision
 opens the decisions that hang off it.
 
-## Rounds and the frontier
+## One question at a time
 
-Work in **rounds**. The **frontier** is every open question whose prerequisites are already settled — what you can
-ask *now* without guessing at answers you haven't heard. Ask the whole frontier in one round, then wait.
-A question that depends on another question still open in this round belongs to a *later* round.
+The **frontier** is every open question whose prerequisites are already settled: what you can ask *now* without
+guessing at answers you haven't heard. Ask **one question per message**: the frontier question that unblocks the
+most (or the one that comes first in the tree when it's a tie). Then wait.
 
-These people are not developers, and many write in a second language, so:
-- Keep a round to **at most 5 questions**. If the frontier is bigger, ask the 5 that unblock the most.
-- Short, plain sentences. No jargon (no "ATS", "YAML", "cron": say "application systems", "your CV details",
-  "how often").
-- If the person says "one at a time", switch to one question per message for the rest of the session.
+After every answer, **recalibrate**: recompute the frontier from scratch, drop questions the answer made
+unnecessary, add the ones it opened, and pick the next question.
+
+**Show where they are.** Start every question with a short progress line: "Question 4 · about 6 more". The count is
+your honest estimate of the questions still open in the whole tree, not just the frontier. Update it with every
+message: it can go up when an answer opens a new branch. When it does, say why in a few words ("about 8 more:
+two more roles to go through").
+
+Exceptions:
+- Two questions that are really one decision (e.g. city and "remote too?") may go in the same message.
+- If the person asks for several at once ("ask me a few at a time"), group up to 3 frontier questions per message
+  for the rest of the session, numbered, with the same progress line.
+
+These people are not developers, and many write in a second language, so use short, plain sentences. No jargon (no
+"ATS", "YAML", "cron": say "application systems", "your CV details", "how often").
 
 ## Question format
 
 ```
-❓ **Q1 · <short title>**: <the question; options as a short list if it's a choice>
+Question <n> · about <m> more
+
+❓ **<short title>**: <the question; options as a short list if it's a choice>
 
 ➡️ <your recommended answer, and in a few words why>
-
----
-
-❓ **Q2 · <short title>**: ...
-
-➡️ ...
 ```
 
-- Word each question so that **"yes" accepts your recommendation** ("Shall we keep it to one page?" — not "One or
+- Word each question so that **"yes" accepts your recommendation** ("Shall we keep it to one page?", not "One or
   two pages?").
-- Tell them once, at the start: "You can answer by number, like '1 yes, 2 Berlin only, 3 skip'."
 - Every recommendation must be specific to them (their CV, their field, their country), not generic advice.
 
 ## Facts vs decisions
@@ -46,12 +51,12 @@ These people are not developers, and many write in a second language, so:
   "How much faster was it after your change? e.g. 'from 3 days to 4 hours'."
 - **Decisions are theirs.** Recommend, then wait. Never answer your own question.
 - When a fact needs a lookup (e.g. typical job titles for their field in their city), look it up yourself; only
-  the questions that depend on that lookup wait for it.
+  the questions that depend on that lookup wait for it; ask the others meanwhile.
 
 ## Answers move the tree
 
-Each round of answers settles decisions and opens new ones. Recompute the frontier from scratch every round.
-If a later answer changes an earlier decision, reopen that branch in the next round and say so.
+Each answer settles decisions and opens new ones. If a later answer changes an earlier decision, reopen that
+branch in the next question, say so, and update the count.
 
 ## Done
 
