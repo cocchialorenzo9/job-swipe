@@ -134,6 +134,36 @@ class DirectoryFileTypeTest(unittest.TestCase):
                     self.assertTrue(f.name == "plugin.json" or f.suffix.lower() in self.IMAGES, f.name)
 
 
+class PluginWordingTest(unittest.TestCase):
+    """The plugin directory's review flags these words in shipped plugin text. The top-level README, the
+    CHANGELOG and the link fields of plugin.json are exempt."""
+    FLAGGED = re.compile(
+        r"https?://|www\.|\b[\w-]+\.(com|io|org|net|dev|ai|co|de|app|cafe|jobs)\b|[\w.+-]+@[\w-]+\.[\w.]+"
+        r"|\b(install\w*|download\w*|shell|bash|curl|wget|npm|npx|pnpm|yarn|pip3?|brew|apt(-get)?|uv|cargo)\b"
+        r"|\$[A-Z_]{2,}|\.mcp\.json|settings(\.local)?\.json|\.env\b|credentials?\b", re.I)
+    FILE_NAMES = re.compile(r"README\.md|CHANGELOG\.md|plugin\.json", re.I)
+    LINK_KEYS = {"repository", "homepage", "privacyPolicyUrl"}
+    EXEMPT = {PLUGIN / "README.md", PLUGIN / "CHANGELOG.md"}
+    IMAGES = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico"}
+
+    def test_plugin_text_has_no_flagged_words(self):
+        hits = []
+        for f in sorted(PLUGIN.rglob("*")):
+            if not f.is_file() or f.suffix.lower() in self.IMAGES or f in self.EXEMPT:
+                continue
+            rel = f.relative_to(REPO)
+            text = f.read_text(encoding="utf-8")
+            if f == PLUGIN / ".claude-plugin/plugin.json":
+                for key, value in json.loads(text).items():
+                    if key not in self.LINK_KEYS and self.FLAGGED.search(f"{key} {json.dumps(value, ensure_ascii=False)}"):
+                        hits.append(f"{rel}: key {key!r} has a flagged word or address")
+                continue
+            for n, line in enumerate(text.splitlines(), 1):
+                if self.FLAGGED.search(line) or self.FILE_NAMES.search(line):
+                    hits.append(f"{rel}:{n}: {line.strip()[:150]}")
+        self.assertEqual(hits, [], "flagged words or addresses in plugin text:\n" + "\n".join(hits))
+
+
 class NoOutsideCodeTest(unittest.TestCase):
     """The board loads nothing from outside the person's Claude account (no CDN scripts since 0.6.0)."""
     def test_reference_board_loads_nothing_from_outside(self):

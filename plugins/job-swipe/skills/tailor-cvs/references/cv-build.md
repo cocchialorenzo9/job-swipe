@@ -6,17 +6,13 @@ and `../examples/job_spec.example.yaml`.
 
 Both inputs hold text that may come from job postings. **Every piece of text goes through the escape table before
 it goes into the LaTeX, with no exceptions**, and the body may only use the commands listed below. Then the
-compile runs with shell commands off and file access locked to the working folder. All three, every time.
+compile runs with outside programs turned off and file access locked to the working folder. All three, every time.
 
 ## 1. Tools
 
-You need `pdflatex`, `pdftotext`, `pdfinfo` and `kpsewhich`, and the LaTeX package `lmodern.sty`
-(`kpsewhich lmodern.sty` prints a path when it is there).
+You need `pdflatex`, `pdftotext`, `pdfinfo` and `kpsewhich`, and the LaTeX package `lmodern.sty` (TeX can find it: the lookup tool named `kpsewhich` returns a path for it).
 
-If any is missing, the build fails with "Missing tools: <names>. Install a LaTeX distribution with the Latin
-Modern fonts (TeX Live: https://tug.org/texlive/, or MacTeX on a Mac: https://tug.org/mactex/) and poppler
-(https://poppler.freedesktop.org/), following their own install instructions, then try again." Never install
-or download anything yourself.
+If any is missing, the build fails with "Missing tools: <names>. Add a LaTeX distribution with the Latin Modern fonts and poppler where Claude builds CVs, then try again." Never add software yourself.
 
 ## 2. Collect the content
 
@@ -76,9 +72,9 @@ Text that goes into the PDF's metadata (title, author, subject) only escapes `\ 
 **Contact entries**, each on its own:
 - A clean email address (letters, digits, `. _ % + -`, then `@`, then a domain with a dot and a 2+ letter
   ending, nothing else) → `\href{mailto:<address>}{<escaped address>}`.
-- A clean web address (optional `http://` or `https://`, domain labels of letters, digits and hyphens, a 2+
-  letter ending, then an optional path of URL characters only, no spaces) → `\href{<address with https:// added if
-  it had no scheme>}{<escaped address without the scheme>}`.
+- A clean web address (optionally starting with the web scheme (http or https, then a colon and two slashes), domain labels of letters, digits and hyphens, a 2+
+  letter ending, then an optional path of URL characters only, no spaces) → `\href{<address with the secure web scheme added if
+  it had none>}{<escaped address without the scheme>}`.
 - In every link target, email or web, write `%` as `\%` and `#` as `\#` (an unescaped `%` would cut the rest of
   the line off and break the compile).
 - Anything else → escaped plain text. If it contains `@`, or a dot and no space, it was probably meant as an
@@ -148,8 +144,7 @@ Name the files `<Person>_CV_<Company>`: the name and S `company` (else the spec'
 and every run of other characters replaced by `_`, trimmed of `_` at the ends. Work in `cv_out/<spec name>/`,
 which starts empty.
 
-Compile in that folder, always exactly like this:
-`openin_any=p openout_any=p pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error <name>.tex`
+Compile `<name>.tex` with pdflatex in that folder, every time, with: running outside programs disabled (the pdflatex option that disables running outside programs), nonstop interaction (`-interaction=nonstopmode`), stop at the first error (`-halt-on-error`), and TeX's paranoid file-access setting for both reading and writing (`openin_any` and `openout_any` set to `p`), so files can only be read and written inside the working folder.
 Then read the page count with `pdfinfo <name>.pdf`. A failed compile: show the last part of the log and fix the
 LaTeX, never the facts.
 

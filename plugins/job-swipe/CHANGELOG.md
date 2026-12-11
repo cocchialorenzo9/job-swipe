@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0
+
+Plugin text now meets the plugin directory's wording rules: no web addresses, tool commands or setup steps inside skills and references. Job sites are named, not linked. The CV compile and board link rules keep the same protections, described in words. Your board doesn't change, and there's nothing to rebuild.
+
 ## 0.6.2
 
 - **The plugin no longer ships board screenshots.** Claude checks a new board against the written board design

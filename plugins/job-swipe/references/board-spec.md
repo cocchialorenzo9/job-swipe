@@ -1,23 +1,23 @@
 # Board spec
 
-**Board spec version: 0.6.2.** This file describes a Job Swipe board completely: what it shows, what it looks like,
+**Board spec version: 0.7.0.** This file describes a Job Swipe board completely: what it shows, what it looks like,
 what it stores and how it behaves. `/job-swipe-configure` builds each person's board from it.
 
 ## How to build a board
 
-1. Load the `artifact-capabilities` skill. It gives the exact calls for the page runtime (`db` storage and
-   `downloads`). Use those calls; this spec only says which operations to do.
+1. Load the `artifact-capabilities` skill. It gives the exact calls for the page runtime: `db` storage and the page
+   runtime's capability for saving files to the person's device (its exact name and calls are in that skill). Use those calls; this spec only says which operations to do.
 2. Write the board as **one HTML file** named `job-swipe.html` in the working directory: inline style and inline
    script, no build step, no frameworks, and no external files: nothing is loaded from outside the person's
    Claude account.
-3. Put `Board spec version: 0.6.2` (this file's version) into the page as the value shown in the preferences
+3. Put `Board spec version: 0.7.0` (this file's version) into the page as the value shown in the preferences
    screen's "Board version" row.
 4. Go through the [acceptance checklist](#acceptance-checklist). Fix every item that fails before you publish.
 5. Look at your build at phone width (390 px), in light and dark, and check it against the "Look" and "Screens"
    sections of this spec: layout, spacing, colours and text. Small differences in font rendering are fine,
    missing or moved parts are not.
 6. Publish with the Artifact tool: `icon` "briefcase", `description` "My job feed: swipe right on jobs I like.",
-   `capabilities` `{"db": {}, "assets": {}, "downloads": true}`.
+   `capabilities`: `db`, `assets`, and that file-saving capability turned on.
 
 ## Safety rules (always)
 
@@ -25,7 +25,8 @@ Job fields were copied from web pages written by strangers. The board treats eve
 
 - Every stored value is inserted as text, never as markup. If you build markup from strings, escape `&`, `<`,
   `>`, `"` and `'` in every value, including ids used inside attributes.
-- A link is only made from a value that starts with `http://` or `https://` (case-insensitive). Anything else
+- A link is only made from a value that starts with the web scheme http or https followed by a colon and two slashes
+  (any letter case). Anything else
   shows no link. Every link opens in a new tab with `rel="noopener"`.
 - No requests except: the board's own storage and its stored files (a job's `cvUrl`, or `/_blob/` + the URL-encoded
   `cvAssetId`). No scripts, styles, fonts or images from anywhere else.
@@ -297,7 +298,7 @@ It sits above the card, between the counts line and the stage, and asks only aft
 
 1. "⤓ Save CV" fetches the job's file and saves it named by `cvFileName` (or "CV_<company>.pdf"; add ".pdf" if
    missing). The device then opens it in its own PDF app.
-2. Use the `downloads` capability. If the capability is missing, fall back to a normal browser download link.
+2. Use the file-saving capability. If it is missing, fall back to a normal browser link that saves the file.
 3. While it works the button says "Loading…" and is disabled. Saved → "Saved ✓" for 2.5 seconds, then back to
    "⤓ Save CV". Declined by the person → back to "⤓ Save CV" at once, no message.
 4. A failure shows one line under the CV row (12 px, sub colour, announced politely to screen readers), which
@@ -341,10 +342,38 @@ Check each item in the HTML before publishing:
 - [ ] At 360 px wide, "✓ Already applied" and "View job ad ↗" fit side by side inside the card.
 - [ ] Saved jobs: three tabs, each card type, every CV row state, note edit, pass with a reason, both "Move to
       interested" actions, the empty texts.
-- [ ] "Save CV" through the `downloads` capability, with the browser-link fallback, and the three failure lines
+- [ ] "Save CV" through the file-saving capability, with the browser-link fallback, and the three failure lines
       (a network error is never called a deletion).
-- [ ] Preferences: brief save, the "Ask why when I pass on a job" checkbox, the schedule rows with "Board version" 0.6.2.
+- [ ] Preferences: brief save, the "Ask why when I pass on a job" checkbox, the schedule rows with "Board version" 0.7.0.
 - [ ] Every control is at least 44 px tall except the small text buttons (Undo, Back, Save CV, tabs, the strip's "Not now" and
       "Don't ask again").
 - [ ] While the strip asks, ✕ and ♥ are fully on screen at 390 × 844.
 - [ ] Matches this spec in light and dark at 390 px wide, with no sideways scrolling.
+
+## Board changes by version
+
+Newest first. Only changes to what the board shows or does are listed; other versions changed the plugin, not the board.
+
+### 0.6.2
+
+- The board design now spells out small details that only the old screenshots showed: where tags and buttons sit on the
+  swipe card, the layout of the "why?" box, the preference box headings, the stats rows and the text inputs.
+
+### 0.6.0
+
+- The in-page CV viewer is gone. "⤓ Save CV" saves the PDF in one step, and the phone or computer opens it in its own
+  PDF app. The board loads nothing from outside the person's Claude account.
+- A CV that can't be saved gets its own line: missing, a connection problem, or a device that can't save. A connection
+  problem is never reported as a deleted CV.
+
+### 0.5.0
+
+- The "why?" question sits above the card, names the job, and is asked only after a pass.
+- The preference is "Ask why when I pass on a job", under Swipe notes.
+- "View job ad ↗" replaces the older link labels, and there is no line under the title any more.
+- Cards no longer overlap the ✕ and ♥ buttons.
+
+### 0.3.0
+
+- Swipe notes: the board can ask "why?" after a swipe, and "Don't ask again" turns the question off.
+- "✓ Already applied" is a labelled button on the card. Applied jobs get their own tab under ♥, with "Move to interested".
