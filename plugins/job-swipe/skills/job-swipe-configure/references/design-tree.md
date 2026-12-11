@@ -11,7 +11,7 @@ already settles: confirm it instead of asking.
 - **A2 Extra material (optional, same question).** LinkedIn PDF, portfolio / GitHub / personal site links,
   old cover letters, performance reviews, project write-ups, a job posting they'd love. More material = fewer
   questions.
-- Then: read everything (WebFetch public links). Build a first draft of the master CV in your head, and list
+- Then: read everything (open public links). Build a first draft of the master CV in your head, and list
   what's missing or vague.
 
 ## B · CV facts (deep dive; after: A)

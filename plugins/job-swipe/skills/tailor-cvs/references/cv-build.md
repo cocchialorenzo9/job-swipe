@@ -123,7 +123,7 @@ compile, and count it as a failed build with the reason "unexpected LaTeX comman
 
 Name the files with the person's name, then CV, then the company (else the job spec's file name), joined by underscores.
 Drop accents, turn any run of anything that is not a letter or digit into one underscore, and trim underscores at both ends.
-Work in a dedicated output folder for CVs, with one subfolder per job spec, named after the job spec's file name cleaned by the same rule as the CV file; the subfolder is emptied before the run. If the CV file name or the subfolder name comes out empty, stop: an empty name fails the build.
+Work in a folder for CV output inside your own working folder, never among the person's own files, with one subfolder per job spec, named after the job spec's file name cleaned by the same rule as the CV file; only that subfolder is emptied before the run. If the CV file name or the subfolder name comes out empty, stop: an empty name fails the build.
 
 Typeset the source file in that folder with the most restricted settings your LaTeX allows: it must not run any other program, must never wait for input, must stop at the first error, may read only the files that come with LaTeX and the working folder, and may write only inside the working folder. If your LaTeX can't be limited in all four ways, don't compile: the build fails. After the compile, read the log: any attempt to run a program or to open a file elsewhere fails the build.
 Then read the page count of the PDF. A failed compile: show the last part of the log and fix the LaTeX, never the facts.

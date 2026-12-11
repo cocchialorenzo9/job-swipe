@@ -2,8 +2,8 @@
 # Rules for Claude:
 #  1. Only facts the person gave (their CV, their answers). Never invent numbers, tools, titles or dates.
 #  2. Plain text everywhere, no LaTeX: the CV build escapes every special character itself.
-#  3. Bullets follow Google's XYZ formula where the facts allow it:
-#     "Accomplished [X] as measured by [Y], by doing [Z]". No honest number -> keep it qualitative.
+#  3. Bullets follow an accomplishment, measure, method pattern where the facts allow it:
+#     "Accomplished the result, as measured by the number, by doing the action". No honest number, then keep it qualitative.
 #  4. priority: 1 = always keep, 2 = keep if it fits (default), 3 = first to drop.
 #  5. `variants` = the same fact worded for a different angle ("track"). Same facts, different emphasis.
 
@@ -19,12 +19,10 @@ header:
 
 # the look, agreed with the person during configure. Every field is optional.
 style:
-  # classic (LaTeX Latin Modern) | charter | palatino | sans (Helvetica-like)
+  # one of classic, charter, palatino, sans
   font: classic
-  # a six-digit colour code; black means all black
-  accent: 1B6FB0
   color_headings: false
-  # upper | as_written
+  # upper or as_written
   name_case: upper
   # 1 (recommended) or 2
   max_pages: 1

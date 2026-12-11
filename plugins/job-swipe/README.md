@@ -32,7 +32,7 @@ details for Job Swipe".
 
 ## Troubleshooting
 
-- **No new cards:** open Scheduled tasks in Claude and check the "Job Swipe" tasks ran. Each scheduled run may ask you to approve it first.
+- **No new cards:** open Scheduled tasks in Claude and check the "Job Swipe" tasks ran. Each scheduled run may need your go-ahead the first time.
 - **"Missing tools" in a CV notification:** LaTeX or poppler isn't available where the CV was built. See
   "What it needs".
 - **"Job Swipe isn't available where this task runs":** the task ran somewhere Job Swipe isn't. Run

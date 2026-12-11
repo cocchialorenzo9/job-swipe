@@ -9,7 +9,7 @@ headline: Senior Product Manager | Data-driven B2B SaaS
 summary: >-
   Product Manager with 4 years in B2B SaaS who pairs customer discovery with hard data:
   SQL, A/B testing and funnel analysis. Used to aligning sales, support and engineering.
-# role id -> bullet ids, in display order. Roles not listed are hidden.
+# for each role id, its bullet ids in display order. Roles not listed are hidden.
 roles:
   shopco: [onboarding, roadmap, ab_tests]
   dataly: [reporting]

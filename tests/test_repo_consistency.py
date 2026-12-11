@@ -296,6 +296,7 @@ class PluginDirectoryCheckerTest(unittest.TestCase):
             "six digits or letters a to f", "27 parts red", "exclamation mark", "letters, digits, dots and hyphens",
             "same rule as the CV file", "anything that is not a letter or digit",
             "glyph-to-character mapping", "an empty name fails the build", "emptied before the run",
+            "inside your own working folder", "only that subfolder is emptied",
         ]
         for phrase in phrases:
             with self.subTest(phrase):

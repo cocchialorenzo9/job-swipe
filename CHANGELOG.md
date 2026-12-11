@@ -11,6 +11,7 @@
 - cv-build.md describes the same CV in plain words: the same sections, strings, spacing presets, page-fit order and report lines.
 - Repo tests ban the code-like forms in the CV guide and require the safety rules (the compile limits, the fail-closed
   rule and the special-character treatments), so they can't come back.
+- Every other shipped file reads as plain words too: board colours as red, green, blue values, sizes and timings in words or column headings, the theme and link rules as behaviour, tool and parameter names described in words (the stored-file and board delete actions stay named for the safety rule), the job id hash named in words with the same result, and no hex accent in the example CV. New tests keep these forms out.
 
 ## 0.7.3
 

@@ -24,7 +24,7 @@ Exceptions:
   for the rest of the session, numbered, with the same progress line.
 
 These people are not developers, and many write in a second language, so use short, plain sentences. No jargon (no
-"ATS", "YAML", "cron": say "application systems", "your CV details", "how often").
+"ATS", "YAML": say "application systems", "your CV details", "how often").
 
 ## Question format
 
