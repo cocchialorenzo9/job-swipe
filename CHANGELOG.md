@@ -6,6 +6,7 @@
   Your board doesn't change, and there's nothing to rebuild.
 - The changelog moved out of the plugin to the repository root: no skill reads it any more (the board rebuild offer
   uses the board design's own "Board changes by version" list).
+- Setup no longer checks for scheduled tasks made by versions before 0.4.0.
 
 ## 0.7.0
 

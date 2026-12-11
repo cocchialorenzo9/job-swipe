@@ -121,9 +121,6 @@ Ask: "Shall I build it like this?" Build nothing until they say yes. Changes →
    publish to the same board link, passed as `url`; read the artifact first if your tool asks). Then `update` profile/me with the
    new `boardVersion`. If the publish fails, say so plainly: the old board is still there and unchanged.
    Never rebuild a board from a scheduled task.
-   **Task prompts.** If a Job Swipe scheduled task's prompt (`list_triggers`) still tells the task to get Job Swipe's instructions from outside the plugin (older versions did), replace
-   it with the current prompt from `references/task-prompts.md` (`update_trigger`, same schedule) and say so in one
-   line: "I updated your scheduled tasks so they only use the Job Swipe plugin."
 2. If they already said what to change, ask only about that branch of the tree (plus anything it unblocks).
    Otherwise ask one question: "What would you like to revisit? 1 jobs, 2 how often, 3 CV details (new job, new
    achievements), 4 CV look, 5 pause or stop, 6 a full re-interview".
