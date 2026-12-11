@@ -205,6 +205,8 @@ class PluginDirectoryCheckerTest(unittest.TestCase):
                                                   r"\bwaits? for you to approve\b", re.I),
         "tag-wrapped output": re.compile(r"routine_summary|\b(opening and a closing tag)\b", re.I),
         "encoding convention": re.compile(r"never written out", re.I),
+        "capitals-and-underscores variable": re.compile(r"\b[A-Z][A-Z0-9]*(_[A-Z0-9]+)+\b"),
+        "bracket lookup on a name": re.compile(r"\w\[[^\]\n]+\]"),
     }
     LINK = re.compile(r"(!?)\[([^\]\n]*)\]\(([^)\n]*)\)")
 
