@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.1
+
+- Wording only: more plugin text reworded for the plugin directory's rules. The search now does all its work itself.
+  Your board doesn't change, and there's nothing to rebuild.
+- The changelog moved out of the plugin to the repository root: no skill reads it any more (the board rebuild offer
+  uses the board design's own "Board changes by version" list).
+
 ## 0.7.0
 
 Plugin text now meets the plugin directory's wording rules: no web addresses, tool commands or setup steps in any file, this changelog and the guide included. Job sites are named, not linked. The CV compile and board link rules keep the same protections, described in words. Your board doesn't change, and there's nothing to rebuild.

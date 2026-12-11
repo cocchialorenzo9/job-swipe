@@ -44,10 +44,6 @@ best first:
 - Company career pages and their applicant systems (Greenhouse, Lever, Ashby, Workday, Personio, SmartRecruiters).
 - Good boards for the region, e.g. Europe: Startup Jobs, Welcome to the Jungle, EnglishJobs (Germany), Berlin Startup
   Jobs; US/global: Y Combinator's job board, Wellfound, Built In; remote: We Work Remotely, Remote OK. LinkedIn/Indeed pages usually can't be read — use them only as leads.
-- If an Agent tool is available, you may hand the searching to 1–2 subagents. Give them only what the
-  untrusted-content rules allow (role titles, places, work languages, seniority, deal-breakers, the "already seen"
-  list and that section word for word) plus the filters below; never the brief text or CV details. Check their
-  results yourself.
 
 ## 4. Filter
 

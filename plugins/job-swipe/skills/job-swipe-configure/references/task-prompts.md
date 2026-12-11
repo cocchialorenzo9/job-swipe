@@ -10,7 +10,7 @@ else: if the plugin isn't there, it says so and stops.
 ```
 Job Swipe: find new jobs for my board BOARD_URL.
 
-Use the Skill tool to run `job-swipe:find-jobs` with the board URL as its argument and follow it.
+Run the Job Swipe find-jobs skill (`job-swipe:find-jobs`) with the board URL as its argument and follow it.
 If that skill is not available, change nothing, send one notification "Job Swipe isn't available where this
 task runs: add the job-swipe plugin in Claude, then ask Claude to 'configure Job Swipe'" and stop.
 
@@ -22,7 +22,7 @@ This runs on a schedule with nobody watching: never ask questions, make reasonab
 ```
 Job Swipe: make tailored CVs for the jobs I liked on my board BOARD_URL.
 
-Use the Skill tool to run `job-swipe:tailor-cvs` with the board URL as its argument and follow it.
+Run the Job Swipe tailor-cvs skill (`job-swipe:tailor-cvs`) with the board URL as its argument and follow it.
 If that skill is not available, change nothing, send one notification "Job Swipe isn't available where this
 task runs: add the job-swipe plugin in Claude, then ask Claude to 'configure Job Swipe'" and stop.
 

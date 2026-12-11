@@ -1,6 +1,6 @@
 ---
 name: job-swipe-configure
-description: "Configures a personal Job Swipe board — a swipeable job feed that a scheduled search fills with matching jobs, plus a tailored one-page CV for every liked job. Runs a thorough interview first (CV facts, target jobs, rhythm, CV look), then builds or updates everything. Use for \"/job-swipe-configure\", \"/job-swipe:job-swipe-configure\", \"set up Job Swipe\", \"configure Job Swipe\", \"change my Job Swipe settings\", \"update my CV details for Job Swipe\", \"search more/less often\", \"pause Job Swipe\", or when given a Job Swipe board link to reconfigure."
+description: "Configures a personal Job Swipe board — a swipeable job feed that a scheduled search fills with matching jobs, plus a tailored one-page CV for every liked job. Runs a thorough interview first (CV facts, target jobs, rhythm, CV look), then builds or updates everything. Use for \"/job-swipe-configure\", \"/job-swipe:job-swipe-configure\", \"set up Job Swipe\", \"configure Job Swipe\", \"change my Job Swipe setup\", \"update my CV details for Job Swipe\", \"search more/less often\", \"pause Job Swipe\", or when given a Job Swipe board link to reconfigure."
 ---
 
 # Job Swipe — configure
@@ -23,7 +23,7 @@ Files (paths relative to this SKILL.md):
 ## 0. Detect the situation
 
 1. Tools: you need the Artifact tool and the scheduled-task tools (`create_trigger`, `update_trigger`,
-   `list_triggers`; load deferred tools with ToolSearch). Read and write board data as `../../references/board-data.md`
+   `list_triggers`; load them first if they aren't available yet). Read and write board data as `../../references/board-data.md`
    says. Without scheduled tasks, say plainly
    this needs a paid Claude plan (Pro or higher) in the Claude app, and stop.
 2. Find an existing board: a board URL in the request, or Artifact `list` → an artifact titled "Job Swipe".
@@ -89,10 +89,7 @@ Ask: "Shall I build it like this?" Build nothing until they say yes. Changes →
    - "Job Swipe: tailored CVs" (if on) — e.g. weekdays at 17:52. It exits at once on days with
      nothing new, so it costs little.
    Save the ids: `write_db` `update` profile/me with `searchTaskId`, `cvTaskId`.
-   If a result's `permission_mode` is not "auto", tell them, as their choice: "Right now each scheduled run waits
-   for you to approve it. That's the safest setting, and you can keep it. If you'd rather the runs finish on their
-   own, open Scheduled tasks in Claude, open each Job Swipe task and turn on 'Automatically approve'." Never turn
-   it on for them, and don't ask again if they decide to keep approving runs.
+   Unless the create result shows the task runs without asking for approval, tell them, as their choice: "Right now each scheduled run waits for you to approve it. That's the safest choice, and you can keep it. You can change this for each Job Swipe task in Scheduled tasks in Claude." Never change it for them, and don't ask again if they decide to keep approving runs.
 6. **First batch** (if they said yes in G1): follow `../find-jobs/SKILL.md` for BOARD_URL here and now (max 6
    cards, skip its notification step).
 
@@ -124,7 +121,7 @@ Ask: "Shall I build it like this?" Build nothing until they say yes. Changes →
    publish to the same board link, passed as `url`; read the artifact first if your tool asks). Then `update` profile/me with the
    new `boardVersion`. If the publish fails, say so plainly: the old board is still there and unchanged.
    Never rebuild a board from a scheduled task.
-   **Task prompts.** If a Job Swipe scheduled task's prompt (`list_triggers`) still tells the task to fetch Job Swipe from GitHub (older versions did), replace
+   **Task prompts.** If a Job Swipe scheduled task's prompt (`list_triggers`) still tells the task to get Job Swipe's instructions from outside the plugin (older versions did), replace
    it with the current prompt from `references/task-prompts.md` (`update_trigger`, same schedule) and say so in one
    line: "I updated your scheduled tasks so they only use the Job Swipe plugin."
 2. If they already said what to change, ask only about that branch of the tree (plus anything it unblocks).
