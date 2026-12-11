@@ -12,31 +12,15 @@ If any of these files don't exist, **proceed silently**. Don't flag their absenc
 
 ## File structure
 
-Single-context repo (most repos):
+This repo is single-context: one glossary and one ADR folder at the root.
 
 ```
 /
-├── CONTEXT.md
-├── docs/adr/
-│   ├── 0001-event-sourced-orders.md
-│   └── 0002-postgres-for-write-model.md
-└── src/
+├── CONTEXT.md        ← glossary
+└── docs/adr/         ← decisions, e.g. 0001-markdown-only-plugin.md
 ```
 
-Multi-context repo (presence of `CONTEXT-MAP.md` at the root):
-
-```
-/
-├── CONTEXT-MAP.md
-├── docs/adr/                          ← system-wide decisions
-└── src/
-    ├── ordering/
-    │   ├── CONTEXT.md
-    │   └── docs/adr/                  ← context-specific decisions
-    └── billing/
-        ├── CONTEXT.md
-        └── docs/adr/
-```
+If the repo ever splits into several contexts, a root `CONTEXT-MAP.md` would point to one `CONTEXT.md` per context, each with its own `docs/adr/`.
 
 ## Use the glossary's vocabulary
 

@@ -2,16 +2,16 @@
 
 Issues and specs for this repo live as GitHub issues on `cocchialorenzo9/job-swipe`. Use the `gh` CLI for all operations.
 
-In Claude cloud sessions only `gh api` (REST) works, not `gh issue`: use the matching endpoints, e.g. `gh api repos/cocchialorenzo9/job-swipe/issues -f title=... -f body=...` to create and `gh api repos/cocchialorenzo9/job-swipe/issues/<n>/labels -f 'labels[]=...'` to label.
-
 ## Conventions
 
-- **Create an issue**: `gh issue create --title "..." --body "..."`. Use a heredoc for multi-line bodies.
-- **Read an issue**: `gh issue view <number> --comments`, filtering comments by `jq` and also fetching labels.
-- **List issues**: `gh issue list --state open --json number,title,body,labels,comments --jq '[.[] | {number, title, body, labels: [.labels[].name], comments: [.comments[].body]}]'` with appropriate `--label` and `--state` filters.
-- **Comment on an issue**: `gh issue comment <number> --body "..."`
-- **Apply / remove labels**: `gh issue edit <number> --add-label "..."` / `--remove-label "..."`
-- **Close**: `gh issue close <number> --comment "..."`
+Claude cloud sessions can only use `gh api` (REST); `gh issue` and `gh pr` are refused there. Each operation lists the REST form first, then the `gh` CLI form for local sessions.
+
+- **Create an issue**: `gh api repos/cocchialorenzo9/job-swipe/issues -f title="..." -F body=@body.md -f 'labels[]=...'`. Locally: `gh issue create --title "..." --body-file body.md`.
+- **Read an issue**: `gh api repos/cocchialorenzo9/job-swipe/issues/<n>` and `gh api repos/cocchialorenzo9/job-swipe/issues/<n>/comments`. Locally: `gh issue view <n> --comments`.
+- **List issues**: `gh api 'repos/cocchialorenzo9/job-swipe/issues?state=open&per_page=100'` (add `&labels=...` to filter; drop entries with a `pull_request` key, which are PRs). Locally: `gh issue list --state open --json number,title,body,labels,comments` with `--label` filters.
+- **Comment on an issue**: `gh api repos/cocchialorenzo9/job-swipe/issues/<n>/comments -F body=@comment.md`. Locally: `gh issue comment <n> --body-file comment.md`.
+- **Apply / remove labels**: `gh api repos/cocchialorenzo9/job-swipe/issues/<n>/labels -f 'labels[]=...'` / `gh api -X DELETE repos/cocchialorenzo9/job-swipe/issues/<n>/labels/<url-encoded name>`. Locally: `gh issue edit <n> --add-label "..."` / `--remove-label "..."`.
+- **Close**: comment first, then `gh api -X PATCH repos/cocchialorenzo9/job-swipe/issues/<n> -f state=closed`. Locally: `gh issue close <n> --comment "..."`.
 
 Infer the repo from `git remote -v`; `gh` does this automatically when run inside a clone.
 
