@@ -121,4 +121,4 @@ Ideas or problems? [Open an issue](https://github.com/cocchialorenzo9/job-swipe/
 
 ## For developers
 
-Want to change something? Start with [CONTRIBUTING.md](CONTRIBUTING.md): how the pieces fit, the checks to run, and how to try a skill change without touching your real board. Plans live in [ROADMAP.md](ROADMAP.md), changes in [CHANGELOG.md](plugins/job-swipe/CHANGELOG.md), and security reports go through [SECURITY.md](SECURITY.md).
+Want to change something? Start with [CONTRIBUTING.md](CONTRIBUTING.md): how the pieces fit, the checks to run, and how to try a skill change without touching your real board. Plans live in [GitHub Issues](https://github.com/cocchialorenzo9/job-swipe/issues), changes in [CHANGELOG.md](plugins/job-swipe/CHANGELOG.md), and security reports go through [SECURITY.md](SECURITY.md).
