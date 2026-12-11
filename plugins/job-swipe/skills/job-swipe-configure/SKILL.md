@@ -51,7 +51,7 @@ Follow `references/grilling.md` over the tree in `references/design-tree.md`:
 - Branch E (CV look) only if they want tailored CVs; finish it with **E-proto**: build a sample CV from their real
   facts in the agreed style (write `master_cv.yaml` + a small spec for their #1 target role, and build it as
   `../tailor-cvs/references/cv-build.md` says; the report must say `ATS text check: OK` and stay within the page
-  limit), look at a preview yourself (`pdftoppm -r 70 -png`), send them the PDF (with your file-sharing tool, e.g. SendUserFile; if you have none, tell them where the PDF is saved so they can open it), and run
+  limit), look at a small image of each page yourself, send them the PDF (with your file-sharing tool, e.g. SendUserFile; if you have none, tell them where the PDF is saved so they can open it), and run
   one look-and-feel round on what they see. Iterate up to 3 times.
 
 While grilling, keep two drafts up to date in your working directory:
@@ -83,11 +83,10 @@ Ask: "Shall I build it like this?" Build nothing until they say yes. Changes →
 3. **CV details** (if CVs on): `write_db` `set` collection `profile`, doc `cv`:
    `{masterYaml: <full text of master_cv.yaml>, updatedAt: <ISO now>}`.
 4. **Check**: `read_db` `get` profile/me — the brief must be there.
-5. **Schedules** with `create_trigger` (their time zone as `CRON_TZ=<tz>`, minutes off the hour), prompts from
+5. **Schedules** with `create_trigger` (in their own time zone, at times a few minutes off the hour), prompts from
    `references/task-prompts.md` with BOARD_URL filled in:
-   - "Job Swipe: find jobs" — e.g. twice a week at 7:47 → `CRON_TZ=<tz> 47 7 * * 1,4`; weekdays → `1-5`;
-     weekly → `1`.
-   - "Job Swipe: tailored CVs" (if on) — e.g. `CRON_TZ=<tz> 52 17 * * 1-5`. It exits at once on days with
+   - "Job Swipe: find jobs" — e.g. twice a week, Monday and Thursday at 7:47; or weekdays; or once a week, on Monday.
+   - "Job Swipe: tailored CVs" (if on) — e.g. weekdays at 17:52. It exits at once on days with
      nothing new, so it costs little.
    Save the ids: `write_db` `update` profile/me with `searchTaskId`, `cvTaskId`.
    If a result's `permission_mode` is not "auto", tell them, as their choice: "Right now each scheduled run waits
@@ -122,7 +121,7 @@ Ask: "Shall I build it like this?" Build nothing until they say yes. Changes →
      and URL don't change.
    - Ask: "Rebuild your board now? (yes / not now)". Not now → leave it alone and carry on; ask again next time.
    Yes → build the page from the spec as in section 4 step 1, and publish it to the **same** board URL (Artifact
-   publish with `url` = BOARD_URL; read the artifact first if your tool asks). Then `update` profile/me with the
+   publish to the same board link, passed as `url`; read the artifact first if your tool asks). Then `update` profile/me with the
    new `boardVersion`. If the publish fails, say so plainly: the old board is still there and unchanged.
    Never rebuild a board from a scheduled task.
    **Task prompts.** If a Job Swipe scheduled task's prompt (`list_triggers`) still tells the task to fetch Job Swipe from GitHub (older versions did), replace
@@ -138,9 +137,8 @@ Ask: "Shall I build it like this?" Build nothing until they say yes. Changes →
      / `maxNewPerRun` / `pickiness`.
    - CV details or look → edit the YAML from profile/cv, rebuild a sample (E-proto) if the look changed,
      `set` profile/cv.
-   - CVs on → build CV details (branches B, E, F) if missing; enable the CV task (`update_trigger` enabled=true
-     with `cvTaskId`) or create it if there is none; `cvEnabled: true`.
-     CVs off → remove stored CVs (below), `update_trigger` enabled=false, `cvEnabled: false`. Then ask once
+   - CVs on → build CV details (branches B, E, F) if missing; turn the CV task on with `update_trigger` (using `cvTaskId`) or create it if there is none; `cvEnabled: true`.
+     CVs off → remove stored CVs (below), turn it off with `update_trigger`, `cvEnabled: false`. Then ask once
      whether to delete their CV details too; if yes, `set` profile/cv to `{deletedAt: <ISO now>}`.
    - Pause/stop → remove stored CVs (below), then disable both tasks.
    - Delete everything → only if they explicitly ask, after saying it can't be undone: remove stored CVs, delete

@@ -139,12 +139,21 @@ class PluginWordingTest(unittest.TestCase):
     CHANGELOG and the link fields of plugin.json are exempt."""
     FLAGGED = re.compile(
         r"https?://|www\.|\b[\w-]+\.(com|io|org|net|dev|ai|co|de|app|cafe|jobs)\b|[\w.+-]+@[\w-]+\.[\w.]+"
+        r"|@|mailto|CRON_TZ|sha256|\beval\b|\bscript\b|openin_any|openout_any"
         r"|\b(install\w*|download\w*|shell|bash|curl|wget|npm|npx|pnpm|yarn|pip3?|brew|apt(-get)?|uv|cargo)\b"
         r"|\$[A-Z_]{2,}|\.mcp\.json|settings(\.local)?\.json|\.env\b|credentials?\b", re.I)
-    FILE_NAMES = re.compile(r"README\.md|CHANGELOG\.md|plugin\.json", re.I)
+    # Case-sensitive tool names: "pdfLaTeX" in prose is allowed.
+    TOOL_NAMES = re.compile(r"pdftoppm|pdflatex|pdftotext|pdfinfo|kpsewhich")
+    # Command-line flags, only inside backticks: a dash and a letter, after a space (e.g. `pdftool -r 70`).
+    FLAG_OPTIONS = re.compile(r"`[^`\n]*(?<=\s)--?[a-z][\w-]*[^`\n]*`", re.I)
+    FILE_NAMES = re.compile(r"README\.md|CHANGELOG\.md|plugin\.json|license|readme|changelog|homepage", re.I)
     LINK_KEYS = {"repository", "homepage", "privacyPolicyUrl"}
     EXEMPT = {PLUGIN / "README.md", PLUGIN / "CHANGELOG.md"}
     IMAGES = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico"}
+
+    @classmethod
+    def flags(cls, text):
+        return bool(cls.FLAGGED.search(text) or cls.TOOL_NAMES.search(text) or cls.FLAG_OPTIONS.search(text))
 
     def test_plugin_text_has_no_flagged_words(self):
         hits = []
@@ -155,11 +164,11 @@ class PluginWordingTest(unittest.TestCase):
             text = f.read_text(encoding="utf-8")
             if f == PLUGIN / ".claude-plugin/plugin.json":
                 for key, value in json.loads(text).items():
-                    if key not in self.LINK_KEYS and self.FLAGGED.search(f"{key} {json.dumps(value, ensure_ascii=False)}"):
+                    if key not in self.LINK_KEYS and self.flags(f"{key} {json.dumps(value, ensure_ascii=False)}"):
                         hits.append(f"{rel}: key {key!r} has a flagged word or address")
                 continue
             for n, line in enumerate(text.splitlines(), 1):
-                if self.FLAGGED.search(line) or self.FILE_NAMES.search(line):
+                if self.flags(line) or self.FILE_NAMES.search(line):
                     hits.append(f"{rel}:{n}: {line.strip()[:150]}")
         self.assertEqual(hits, [], "flagged words or addresses in plugin text:\n" + "\n".join(hits))
 

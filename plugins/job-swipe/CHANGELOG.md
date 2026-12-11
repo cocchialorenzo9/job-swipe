@@ -27,7 +27,7 @@ CVs now open in your own PDF app, and the board loads nothing from outside your 
 - **Clearer messages when a CV can't be saved.** A missing CV, a connection problem and a device that can't save
   each get their own line under the CV, and a connection problem is never reported as a deleted CV (the old
   download button said "CV not found" for both).
-- **A short README in the plugin**: what Job Swipe does, three things to try, what it needs and uses, and what to do
+- **A short guide in the plugin**: what Job Swipe does, three things to try, what it needs and uses, and what to do
   when something goes wrong.
 - **"Automatically approve" is your choice.** Setup now says that approving each scheduled run yourself is the
   safest setting and that you can keep it. Claude never turns it on for you.
@@ -77,16 +77,16 @@ The plugin now ships only instructions and pictures, no code, so it can be liste
   LaTeX runs with shell commands off and file access limited to the build folder.
 - **Scheduled tasks only use the installed plugin.** They no longer download Job Swipe from GitHub when the
   plugin is missing; they send a notification saying so instead. `/job-swipe-configure` updates older tasks for
-  you. The README's "Can't add plugins?" route is gone for the same reason.
+  you. The guide's "Can't add plugins?" route is gone for the same reason.
 - The changelog now lives in the plugin folder, so Claude can read it when it offers a board rebuild.
 
 ## 0.3.3
 
-- **Privacy section**: the README now says that Job Swipe has no server and never reads your sign-ins or saved logins. It also lists what the CV builder of that version installed and where, and that the services involved saw only package names.
+- **Privacy section**: the guide now says that Job Swipe has no server and never reads your sign-ins or saved logins. It also lists what the CV builder of that version installed and where, and that the services involved saw only package names.
 
 ## 0.3.2
 
-- **Privacy link**: `plugin.json` now has a `privacyPolicyUrl` pointing to the README's "Your data and privacy" section, so the plugin directory can link to it.
+- **Privacy link**: the plugin's manifest now has a privacy-policy link pointing to the guide's "Your data and privacy" section, so the plugin directory can link to it.
 
 ## 0.3.1
 
@@ -102,7 +102,7 @@ Open source and safer to share.
   suspicious…"). Claude is told never to put your name, contact details or CV text into searches, links or forms,
   and not to make network requests from the command line apart from the CV builder's installs. These are
   instructions, not a sandbox: they lower the risk, they can't rule it out.
-- **Your data**: the README explains what Job Swipe keeps, who sees it, for how long, and how to remove it. Turning
+- **Your data**: the guide explains what Job Swipe keeps, who sees it, for how long, and how to remove it. Turning
   CVs off or pausing now deletes the CVs still on your board (before, they stayed on the board indefinitely).
 - **CV builder**: headlines with `%` or `#` (for example "Growth PM | 100% remote") no longer break the build.
   Contact entries that aren't a clean email or web address are shown as plain text and listed in the build report.

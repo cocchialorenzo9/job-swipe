@@ -1,6 +1,6 @@
 # How to run the interview ("grilling")
 
-Inspired by Matt Pocock's `grilling` skill (MIT; license text in this project's third-party notices).
+Inspired by Matt Pocock's `grilling` skill (MIT).
 
 Interview the person until you both have the same picture of what will be built: their CV facts, the jobs to
 look for, the rhythm, and how the CV should look. Treat it as a **design tree** (`design-tree.md`): every decision

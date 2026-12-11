@@ -7,8 +7,8 @@ what it stores and how it behaves. `/job-swipe-configure` builds each person's b
 
 1. Load the `artifact-capabilities` skill. It gives the exact calls for the page runtime: `db` storage and the page
    runtime's capability for saving files to the person's device (its exact name and calls are in that skill). Use those calls; this spec only says which operations to do.
-2. Write the board as **one HTML file** named `job-swipe.html` in the working directory: inline style and inline
-   script, no build step, no frameworks, and no external files: nothing is loaded from outside the person's
+2. Write the board as **one HTML file** named `job-swipe.html` in the working directory: styles and code inside the file,
+   no build step, no frameworks, and no external files: nothing is loaded from outside the person's
    Claude account.
 3. Put `Board spec version: 0.7.0` (this file's version) into the page as the value shown in the preferences
    screen's "Board version" row.
@@ -30,7 +30,7 @@ Job fields were copied from web pages written by strangers. The board treats eve
   shows no link. Every link opens in a new tab with `rel="noopener"`.
 - No requests except: the board's own storage and its stored files (a job's `cvUrl`, or `/_blob/` + the URL-encoded
   `cvAssetId`). No scripts, styles, fonts or images from anywhere else.
-- No `eval`, no dynamic script from data, no inline event-handler attributes built from data.
+- Never run stored data as code, and never build event handlers from data.
 
 ## Data
 
@@ -328,7 +328,7 @@ It sits above the card, between the counts line and the stage, and asks only aft
 
 Check each item in the HTML before publishing:
 
-- [ ] One file, with no external URLs at all: no `<script src>`, stylesheet, font or image from outside.
+- [ ] One file, with no external URLs at all: no code, stylesheet, font or image loaded from outside.
 - [ ] Every stored value is escaped or inserted as text; links only from `http(s)` values, with `rel="noopener"`.
 - [ ] All the colour tokens above, in light and in dark, with the `data-theme` overrides.
 - [ ] Every text in quotes in this spec appears word for word.
