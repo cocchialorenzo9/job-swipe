@@ -85,9 +85,9 @@ Earlier rejections (0.6.x to 0.7.1) and internal review rounds also flagged:
    download, upgrade, newer, ToolSearch, Skill tool, subagent and spawn, the words permission, approve and
    settings, backslash sequences, `<word>`, `==` and `!=`, and markdown links whose target contains whitespace.
 3. Check that behaviour is preserved for any changed file:
-   - `skills/tailor-cvs/references/cv-build.md` must keep the full escape mapping, the complete allow-list of
-     LaTeX commands, the locked-down compile (no outside programs, no prompts, stop at the first error,
-     paranoid read and write), the spacing presets, the drop order and the report lines.
+   - `skills/tailor-cvs/references/cv-build.md` must keep, in plain words: the treatment of every special character, the complete allow-list of
+     LaTeX commands, the locked-down compile (no outside programs, no prompts, stop at the first error, read and
+     write only in the working folder, fail if it can't be limited), the spacing presets, the drop order and the report lines.
    - The task prompts in `skills/job-swipe-configure/references/task-prompts.md` must still match the trigger
      phrases in the skill descriptions.
    - The board data contract in `references/board-spec.md` and `references/board-data.md` must stay

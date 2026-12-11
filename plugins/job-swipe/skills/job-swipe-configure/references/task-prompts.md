@@ -1,6 +1,6 @@
 # Scheduled-task prompts
 
-Copy these exactly into `create_trigger` (`prompt`), replacing the words "the board link" with the person's board address.
+Use these, word for word, as the prompt of each scheduled task, replacing the words "the board link" with the person's board address.
 They stay short on purpose: the real instructions live in the Job Swipe plugin, so improvements reach
 everyone through plugin updates without touching their tasks. A task never fetches instructions from anywhere
 else: if Job Swipe isn't there, it says so and stops.
