@@ -1,8 +1,10 @@
 # Building one CV
 
-How to turn a person's CV details (`master_cv.yaml`) and one job spec into a one-page PDF. You write the LaTeX
-yourself, following this file exactly. Structure and rules for the two inputs: `../examples/master_cv.example.yaml`
-and `../examples/job_spec.example.yaml`.
+How to turn a person's CV details (the master CV file) and one job spec into a one-page PDF. You write the LaTeX
+yourself, following this file exactly. Structure and rules for the two inputs: the
+[example CV details](../examples/master_cv.example.yaml) and the [example job spec](../examples/job_spec.example.yaml).
+
+LaTeX commands are named here by their names (textbf, section). Every LaTeX command starts with a backslash; the line break is a double backslash.
 
 Both inputs hold text that may come from job postings. **Every piece of text goes through the escape table before
 it goes into the LaTeX, with no exceptions**, and the body may only use the commands listed below. Then the
@@ -10,9 +12,9 @@ compile runs with outside programs turned off and file access locked to the work
 
 ## 1. Tools
 
-You need a LaTeX distribution that makes PDFs (pdfLaTeX), with the Latin Modern fonts, and poppler's PDF tools for reading a PDF's text and page count. The Latin Modern file `lmodern.sty` must already be available to TeX.
+You need a LaTeX distribution that makes PDFs (pdfLaTeX), with the Latin Modern fonts, and poppler's PDF tools for reading a PDF's text and page count. The Latin Modern font package for LaTeX must already be available to TeX.
 
-If any is missing, the build fails with "Missing tools: <names>." Work only with the tools already there.
+If any is missing, the build fails with "Missing tools:" followed by the names of the missing tools. Work only with the tools already there.
 
 ## 2. Collect the content
 
@@ -22,7 +24,7 @@ From the master (M) and the job spec (S):
 |---|---|
 | Style | M `style` (below); never changed per job |
 | Name, contact | M `header` |
-| Headline | S `headline`, else the chosen track's `headline`, else M `header.headline`, else none |
+| Headline | S `headline`, else the chosen track's `headline`, else the headline field inside M's `header`, else none |
 | Summary | S `summary`, else the track's `summary`, else M `summary`, else none |
 | Roles and bullets | S `roles` (role id → bullet ids in order), else the track's `roles`, else every role with all its bullets. A role not listed is left out. |
 | Bullet text | S `overrides[bullet id]`, else the bullet's `variants[track]`, else its `text` |
@@ -39,7 +41,7 @@ fact the master doesn't have.
 | Field | Values | Default |
 |---|---|---|
 | `font` | `classic`, `charter`, `palatino`, `sans` | `classic` |
-| `accent` | 6 hex digits, with or without `#` | `1B6FB0` |
+| `accent` | 6 hex digits, with or without a leading hash sign | `1B6FB0` |
 | `color_headings` | true / false | false |
 | `name_case` | `upper`, `as_written` | `upper` |
 | `max_pages` | 1 or 2 | 1 |
@@ -51,34 +53,34 @@ Collapse all whitespace (spaces, tabs, line breaks) to single spaces, then repla
 
 | Character | Becomes |
 |---|---|
-| `\` | `\textbackslash{}` |
+| backslash | the textbackslash command followed by empty braces |
 | ampersand, percent, dollar sign, hash, underscore, opening brace, closing brace | the same character with a backslash before it |
-| `~` | `\textasciitilde{}` |
-| `^` | `\textasciicircum{}` |
-| `<` `>` `\|` | `\textless{}` `\textgreater{}` `\textbar{}` |
-| `€` | `\euro{}` |
-| `–` (en dash) / `—` (em dash) | `--` / `---` |
-| `’` (right single quote) | `'` |
-| `‘` (left single quote) | one backtick |
-| `“` (left double quote) | two backticks |
-| `”` (right double quote) | `''` |
-| `…` | `...` |
-| `•` | nothing |
-| non-breaking space | `~` |
-| `→` `×` `≈` | the math-mode commands rightarrow, times and approx (each wrapped in math mode) |
+| tilde | the textasciitilde command followed by empty braces |
+| caret | the textasciicircum command followed by empty braces |
+| less-than sign, greater-than sign, vertical bar | the textless, textgreater and textbar commands, each followed by empty braces |
+| euro sign | the euro command (defined in the preamble) followed by empty braces |
+| en dash / em dash | two hyphens / three hyphens |
+| right single quote | a plain apostrophe |
+| left single quote | one backtick |
+| left double quote | two backticks |
+| right double quote | two apostrophes |
+| ellipsis character | three periods |
+| bullet character | nothing |
+| non-breaking space | a tilde (LaTeX reads it as a tie, a space that never breaks) |
+| right arrow, multiplication sign, approximately-equal sign | the math-mode commands rightarrow, times and approx (each wrapped in math mode) |
 
 Text that goes into the PDF's metadata (title, author, subject) only escapes backslash, braces, percent, hash, ampersand, tilde, caret, dollar sign and underscore, the same way as above.
 
 **Contact entries**, each on its own:
 - A clean email address (letters, digits, dots, underscores, percent signs, plus signs and hyphens, then the at sign, then a domain with a dot and a 2+ letter
-  ending, nothing else) → an email link to the address (LaTeX `\href` with the email scheme) showing the escaped address.
+  ending, nothing else) → an email link to the address (the href command with the email scheme) showing the escaped address.
 - A clean web address (optionally starting with the web scheme (http or https, then a colon and two slashes), domain labels of letters, digits and hyphens, a 2+
-  letter ending, then an optional path of URL characters only, no spaces) → `\href{<address with the secure web scheme added if
-  it had none>}{<escaped address without the scheme>}`.
+  letter ending, then an optional path of URL characters only, no spaces) → a link made with the href command, whose target is the address (with the secure web scheme added if
+  it had none) and whose shown text is the escaped address without the scheme.
 - In every link target, email or web, put a backslash before every percent sign and hash (an unescaped percent sign would cut the rest of
   the line off and break the compile).
 - Anything else → escaped plain text. If it contains the at sign, or a dot and no space, it was probably meant as an
-  address: report "Contact shown without link: <entry>".
+  address: report "Contact shown without link:" followed by the entry.
 
 ## 4. Write the LaTeX
 
@@ -96,53 +98,54 @@ In this order:
 | `lmodern` | always |
 | Font | charter → package `charter`; palatino → package `mathpazo`; sans → package `helvet` scaled to 0.92 and the sans family as default; classic → nothing more |
 | `textcomp` | always |
-| Euro command | define `\euro`: classic → `\texteuro`; sans → `\texteuro` in the `lmss` family; charter and palatino → `\texteuro` in the `lmr` family |
+| Euro command | define the euro command: classic → the texteuro command; sans → texteuro in the `lmss` family; charter and palatino → texteuro in the `lmr` family |
 | `enumitem`, `titlesec` | always |
 | `xcolor` | options `usenames,dvipsnames`; define colour `accent` from the style's hex |
-| `hyperref` | option `hidelinks`; then turn colorlinks on, set urlcolor and linkcolor to accent, `pdftitle` "<name> - CV", `pdfauthor` the name, `pdfsubject` the headline (metadata-escaped) |
-| Page | `\pagestyle{empty}`, paragraph indent 0, `\tabcolsep` 0, `\linespread` = the preset's spread |
+| `hyperref` | option `hidelinks`; then turn colorlinks on, set urlcolor and linkcolor to accent, `pdftitle` the person's name followed by " - CV", `pdfauthor` the name, `pdfsubject` the headline (metadata-escaped) |
+| Page | the pagestyle command set to empty, paragraph indent 0, tabcolsep 0, linespread as the preset says |
 | No hyphenation | hyphenpenalty and exhyphenpenalty both 10000, emergencystretch 3em (split words break keyword matching) |
 | Section headings | bold, ragged right, uppercase, in `accent` if `color_headings` else black, no number; a rule in the same colour under each, 3 pt closer than normal; space before / after from the preset |
-| Lists | itemize: left margin 1.4em, bullet `\textbullet`, item spacing from the preset, top 2pt, parsep 0, partopsep 0 |
-| `\role{title}{company and place}{dates}` | bold title, ` \textbar\ `, company and place, dates pushed right, end of paragraph |
-| `\skillrow{label}{items}` | bold "label:", a space, the items, end of paragraph, then 1pt space |
-| `\edu{degree}{school}{dates}` | bold degree, dates pushed right, end of paragraph; then the school in italics, end of paragraph |
+| Lists | itemize: left margin 1.4em, bullet = the textbullet command, item spacing from the preset, top 2pt, parsep 0, partopsep 0 |
+| The role command (3 arguments: title, company and place, dates) | bold title, then a space, then the textbar command followed by empty braces, then a space, then company and place, dates pushed right, end of paragraph |
+| The skillrow command (2 arguments: label, items) | bold label followed by a colon, a space, the items, end of paragraph, then 1pt space |
+| The edu command (3 arguments: degree, school, dates) | bold degree, dates pushed right, end of paragraph; then the school in italics, end of paragraph |
 
 ### Body
 
-1. Centred header: the name in `\LARGE` bold (wrapped in `\MakeUppercase` unless `name_case` is `as_written`),
+1. Centred header: the name in the LARGE size, bold (wrapped in the MakeUppercase command unless `name_case` is `as_written`),
    a line break with 3pt extra; the headline in italics and a line break with 2pt extra, if there is one; the
-   contact entries joined by ` \textbar{} ` (a space on each side). After the centred block, `\vspace{-6pt}`.
+   contact entries joined by the textbar command followed by empty braces, with a space on each side. After the centred block, a vertical space of minus 6pt.
 2. Then each section in the style's order, skipping empty ones:
    - **Summary**: section "Summary", the summary text.
-   - **Experience**: section "Experience"; for each role `\role{title}{company, location}{dates}` (", location"
-     only if present), the stack line in small italics if any, the bullets as an itemize list if any, then
+   - **Experience**: section "Experience"; for each role, the role command with the title, the company with its location
+     (the comma and location only if present) and the dates; the stack line in small italics if any, the bullets as an itemize list if any, then
      vertical space = the preset's role gap. A role whose bullets were all trimmed keeps its title line.
-   - **Education**: section "Education"; for each entry `\edu{…}`, the detail in small type if any, then 2pt.
-   - **Skills**: section "Skills"; one `\skillrow` per row.
+   - **Education**: section "Education"; for each entry, the edu command with its three arguments, the detail in small type if any, then 2pt.
+   - **Skills**: section "Skills"; one skillrow command per row.
    - **Extra section**: section with its title; `bulleted` → an itemize list of its items, otherwise each item in
      small type as its own paragraph with 1pt after.
 
 ### Allowed in the body
 
-Between `\begin{document}` and `\end{document}`, these are the only commands allowed:
-`\begin{center}` `\end{center}` `\begin{itemize}` `\end{itemize}` `\section` `\item` `\role` `\skillrow` `\edu`
-`\textbf` `\itshape` `\small` `\LARGE` `\bfseries` `\MakeUppercase` `\par` `\\` `\vspace` `\href` `\textbar`, and
-the escaped characters from the escape table, and the textbackslash, textasciitilde, textasciicircum, textless, textgreater, euro, rightarrow, times and approx commands. `\href` appears only in
+Between the begin and end of the document, these are the only commands allowed: the begin and end commands for the
+center environment and for the itemize environment, and the commands section, item, role, skillrow, edu, textbf,
+itshape, small, LARGE, bfseries, MakeUppercase, par, the double-backslash line break, vspace, href and textbar. Also allowed are the escaped characters from
+the escape table and the commands textbackslash, textasciitilde, textasciicircum, textless, textgreater, euro,
+rightarrow, times and approx. The href command appears only in
 the contact line, with a target made by the contact rule. Math mode appears only around those three symbols.
 
-**Before every compile**, read the body back and check every backslash against this list. Anything else (for
-example `\input`, `\include`, `\write`, `\immediate`, `\openin`, `\read`, `\catcode`, `\def`, `\newcommand`,
-`\url`, `\special`) means some text wasn't escaped: stop, don't compile, and count it as a failed build with the
-reason "unexpected LaTeX command <name>".
+**Before every compile**, read the body back and check every backslash against this list. Any other command (for
+example input, include, write, immediate, openin, read, catcode, def, newcommand,
+url or special) means some text wasn't escaped: stop, don't compile, and count it as a failed build with the
+reason "unexpected LaTeX command" followed by its name.
 
 ## 5. Compile and fit the page
 
-Name the files `<Person>_CV_<Company>`: the name and S `company` (else the spec's file name) with accents removed
-and every run of other characters replaced by `_`, trimmed of `_` at the ends. Work in `cv_out/<spec name>/`,
-which starts empty.
+Name the files PERSON_CV_COMPANY: the person's name, then CV, then S `company` (else the spec's file name), each
+with accents removed and every run of other characters replaced by an underscore, trimmed of underscores at the ends.
+Work in a folder named cv_out, in a subfolder named after the job spec, which starts empty.
 
-Compile `<name>.tex` with pdfLaTeX in that folder, every time in its locked-down mode: running outside programs turned off, no interactive prompts, stop at the first error, and TeX's "paranoid" file-access level for both reading and writing, so it can only read and write files inside the working folder.
+Compile the LaTeX source file (the file name above) with pdfLaTeX in that folder, every time in its locked-down mode: running outside programs turned off, no interactive prompts, stop at the first error, and TeX's "paranoid" file-access level for both reading and writing, so it can only read and write files inside the working folder.
 Then read the page count of the PDF. A failed compile: show the last part of the log and fix the
 LaTeX, never the facts.
 
@@ -159,39 +162,39 @@ LaTeX, never the facts.
 Try presets 1 to 5 in order and keep the first within `max_pages`. If none fits, drop the next item from this
 list and start again at preset 1:
 1. Priority-3 bullets, the last listed first.
-2. Extra sections, the last first (only those not marked `optional: false`).
-3. Education entries marked `optional: true`, the last first.
+2. Extra sections, the last first (only those not marked as not optional).
+3. Education entries marked optional, the last first.
 4. The summary, only if the job spec didn't set one.
 5. Priority-2 bullets, the last listed first.
 
 Never drop a bullet in S `pinned` or a priority-1 bullet. Nothing left to drop and still too long: the build fails
-with "Cannot fit on <n> page(s): list fewer bullets in the job spec."
+with "Cannot fit on N page(s): list fewer bullets in the job spec." (N is the page limit).
 
 ## 6. Check the text like an application system
 
 Extract the PDF's text and check:
-- No private-use or unassigned characters, and no `�`.
+- No private-use or unassigned characters, and no replacement character (the black diamond with a question mark).
 - The first non-empty line is the name (ignoring case).
 - The lines "EXPERIENCE", "EDUCATION" and "SKILLS" (those present) exist and come in the style's order.
-- If the body uses `\euro`, a `€` appears in the text.
+- If the body uses the euro command, a euro sign appears in the text.
 - Every contact entry with the at sign appears exactly.
 - Keywords: which of S `keywords` appear (ignoring case and extra spaces), and which don't.
 
-Delete the `.aux`, `.log` and `.out` files. Keep the `.tex`, the `.pdf`, and the extracted text as `<name>.txt`.
+Delete the auxiliary, log and out files that LaTeX leaves behind. Keep the LaTeX source, the PDF, and the extracted text as a plain text file with the same name.
 
 ## 7. Report
 
-Write these lines (also to `report.txt` in the folder):
+Write these lines (also to a plain text file named report in the same folder):
 
 ```text
-PDF: <path>
-Pages: <n> (limit <max_pages>)
-Spacing preset: <n>/5
-Dropped to fit: <ids, or "nothing">
+PDF: PATH
+Pages: N (limit MAXPAGES)
+Spacing preset: N/5
+Dropped to fit: IDS, or "nothing"
 ATS text check: OK            (or the list of problems)
-Contact shown without link: <entry>      (one per entry, if any)
-Keywords present (<hits>/<total>): <list>
-Keywords missing: <list>
+Contact shown without link: ENTRY      (one per entry, if any)
+Keywords present (HITS/TOTAL): LIST
+Keywords missing: LIST
 ```
 
 A build counts as good only with "ATS text check: OK" and a page count within the limit.

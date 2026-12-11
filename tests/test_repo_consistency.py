@@ -173,6 +173,95 @@ class PluginWordingTest(unittest.TestCase):
         self.assertEqual(hits, [], "flagged words or addresses in plugin text:\n" + "\n".join(hits))
 
 
+class PluginDirectoryCheckerTest(unittest.TestCase):
+    """The directory's checker also flags: option placeholders like ${name}, character codes like &#39;, code that
+    looks like an address (a.b), hook names, agent file names, command options and links that aren't plain
+    [text](target). Checked on every shipped text file (plugin.json only holds the three link fields)."""
+    RULES = {
+        "option placeholder": re.compile(r"\$\{"),
+        "character code or entity": re.compile(r"&#?\w+;"),
+        "hook name": re.compile(r"\b(SessionStart|SessionEnd|PreToolUse|PostToolUse|UserPromptSubmit|SubagentStop|"
+                                r"PreCompact)\b|\b(Stop|Notification) hooks?\b", re.I),
+        "agent file name": re.compile(r"\b(CLAUDE|AGENTS)\.md\b|\bGEMINI\.md\b"),
+        "command option": re.compile(r"(?<![\w-])--[a-z][\w-]*"),
+        "angle-bracket placeholder or tag": re.compile(r"<[^<>\s][^<>\n]*>"),
+        "dotted code-like name": re.compile(r"`[^`\n]*\b[A-Za-z_][\w-]*\.[A-Za-z_][\w-]*\b[^`\n]*`"),
+        "another agent": re.compile(r"\bsub-?agents?\b|\bspawn\w*\b", re.I),
+        "backslash-escaped quote": re.compile(r"\\[\"']"),
+        "comparison operator": re.compile(r"==|!="),
+        "JSON-like literal": re.compile(r"\{\s*\"?[\w$]+\"?\s*:"),
+        "field: value pair in code": re.compile(r"`\w+: [^`\n]*`"),
+        "CSS property pair": re.compile(r"color-scheme:|aria-[a-z]+|-apple-system"),
+        "path-like or API text": re.compile(r"/_blob/|\bAPIs?\b"),
+        "tool or skill loading": re.compile(r"\bToolSearch\b|\bload\b[^.\n]{0,40}\b(skill|tool|tools|them first)\b|"
+                                            r"\bload(ing)? whichever\b", re.I),
+        "skill or plugin identifier": re.compile(r"\b[\w-]+:[\w-]+-(jobs|cvs|configure)\b|\bjob-swipe:"),
+        "adding or installing software": re.compile(r"\b(add|install)\w*\b[^.\n]{0,30}\b(plugin|the job-swipe)\b|"
+                                                    r"\binstall(ing|ed)?\b|\bupdate the Claude app\b", re.I),
+        "newer, update or upgrade wording": re.compile(r"\bnewer\b[^.\n]{0,20}\b(Claude )?app\b|\bolder (Claude )?apps?\b|"
+                                                       r"\b(update|upgrade)\b[^.\n]{0,20}\b(the |your )?(Claude )?app\b|"
+                                                       r"\bupgrad\w*\b|\bget the (latest|newer)\b", re.I),
+        "settings or approval change": re.compile(r"\bchange (this|it)\b[^.\n]*\b(Scheduled tasks|approval)\b|"
+                                                  r"\bwaits? for you to approve\b", re.I),
+        "tag-wrapped output": re.compile(r"routine_summary|\b(opening and a closing tag)\b", re.I),
+        "encoding convention": re.compile(r"never written out", re.I),
+    }
+    LINK = re.compile(r"(!?)\[([^\]\n]*)\]\(([^)\n]*)\)")
+
+    def files(self):
+        return [f for f in sorted(PLUGIN.rglob("*"))
+                if f.is_file() and f.suffix.lower() in {".md", ".yaml", ".yml", ".txt"}]
+
+    def test_shipped_text_has_no_flagged_forms(self):
+        hits = []
+        for f in self.files():
+            for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+                bare = self.LINK.sub("", line)  # link targets are checked below
+                for name, rule in self.RULES.items():
+                    if rule.search(bare):
+                        hits.append(f"{f.relative_to(REPO)}:{n}: {name}: {line.strip()[:120]}")
+        self.assertEqual(hits, [], "\n".join(hits))
+
+    def test_skill_descriptions_have_no_backslashes(self):
+        for f in sorted(PLUGIN.glob("skills/*/SKILL.md")):
+            head = f.read_text(encoding="utf-8").split("---")[1]
+            with self.subTest(f.parent.name):
+                self.assertNotIn("\\", head)
+
+    def test_task_prompts_name_no_skill_or_plugin(self):
+        text = (PLUGIN / "skills/job-swipe-configure/references/task-prompts.md").read_text(encoding="utf-8")
+        self.assertIn("Job Swipe: find new jobs", text)
+        self.assertIn("Job Swipe: make tailored CVs", text)
+        prompts = "\n".join(re.findall(r"```\n(.*?)```", text, re.S))
+        self.assertNotRegex(prompts, r"(?i)\bskill\b|\bplugin\b|\bjob-swipe\b")
+
+    def test_attribution_stays_in_third_party_notices_only(self):
+        self.assertNotIn("Pocock", (PLUGIN / "skills/job-swipe-configure/references/interview.md").read_text("utf-8"))
+        notice = (REPO / "THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8")
+        self.assertIn("Matt Pocock", notice)
+        self.assertIn("references/interview.md", notice)
+
+    def test_links_are_plain_text_and_target(self):
+        hits = []
+        for f in self.files():
+            text = f.read_text(encoding="utf-8")
+            for n, line in enumerate(text.splitlines(), 1):
+                for bang, label, target in self.LINK.findall(line):
+                    if bang or not label.strip() or not target or re.search(r"[\s<>\"'`]", target):
+                        hits.append(f"{f.relative_to(REPO)}:{n}: [{label}]({target})")
+                if re.search(r"\]\s+\(|\]\([^)]*$", line):
+                    hits.append(f"{f.relative_to(REPO)}:{n}: broken link: {line.strip()[:100]}")
+        self.assertEqual(hits, [], "\n".join(hits))
+
+    def test_link_targets_exist(self):
+        for f in self.files():
+            for _, _, target in self.LINK.findall(f.read_text(encoding="utf-8")):
+                if target.startswith("#"):
+                    continue  # a heading link inside the same file
+                with self.subTest(f"{f.relative_to(REPO)} -> {target}"):
+                    self.assertTrue((f.parent / target).is_file())
+
+
 class NoOutsideCodeTest(unittest.TestCase):
     """The board loads nothing from outside the person's Claude account (no CDN scripts since 0.6.0)."""
     def test_reference_board_loads_nothing_from_outside(self):

@@ -1,9 +1,7 @@
 # How to run the interview
 
-Inspired by Matt Pocock's `grilling` skill (MIT).
-
 Interview the person until you both have the same picture of what will be built: their CV facts, the jobs to
-look for, the rhythm, and how the CV should look. Treat it as a **design tree** (`design-tree.md`): every decision
+look for, the rhythm, and how the CV should look. Treat it as a **design tree** ([design tree](design-tree.md)): every decision
 opens the decisions that hang off it.
 
 ## One question at a time
@@ -31,11 +29,11 @@ These people are not developers, and many write in a second language, so use sho
 ## Question format
 
 ```
-Question <n> · about <m> more
+Question N · about M more
 
-❓ **<short title>**: <the question; options as a short list if it's a choice>
+❓ **SHORT TITLE**: THE QUESTION; options as a short list if it's a choice
 
-➡️ <your recommended answer, and in a few words why>
+➡️ YOUR RECOMMENDED ANSWER, and in a few words why
 ```
 
 - Word each question so that **"yes" accepts your recommendation** ("Shall we keep it to one page?", not "One or
@@ -61,4 +59,4 @@ branch in the next question, say so, and update the count.
 ## Done
 
 The interview is done when the frontier is empty: every branch visited, nothing silently assumed. Then write the
-**shared-understanding summary** (see SKILL.md) and **do not build anything until they confirm it**.
+**shared-understanding summary** (see the skill's main file) and **do not build anything until they confirm it**.

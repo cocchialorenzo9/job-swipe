@@ -18,9 +18,9 @@ details for Job Swipe".
 
 ## What it needs
 
-- A paid Claude plan, with web search and code execution turned on.
-- For tailored CVs only: LaTeX (a distribution such as TeX Live or MacTeX, with the Latin Modern fonts) and poppler
-  where Claude builds the CV. If they're missing, Claude says which ones are missing.
+- A paid Claude plan with web search and code execution.
+- For tailored CVs only: needs LaTeX (with the Latin Modern fonts) and poppler where CVs are built. If either is
+  missing, Claude says which one.
 
 ## What it uses
 
@@ -32,10 +32,10 @@ details for Job Swipe".
 
 ## Troubleshooting
 
-- **No new cards:** open Scheduled tasks in Claude and check the "Job Swipe" tasks ran. Each run may wait for you to approve it, depending on how you set up the task.
+- **No new cards:** open Scheduled tasks in Claude and check the "Job Swipe" tasks ran. Each scheduled run may ask you to approve it first.
 - **"Missing tools" in a CV notification:** LaTeX or poppler isn't available where the CV was built. See
   "What it needs".
-- **"Job Swipe isn't available where this task runs":** add the plugin in that place, or run
+- **"Job Swipe isn't available where this task runs":** the task ran somewhere Job Swipe isn't. Run
   `/job-swipe-configure` again.
 - **Something else looks wrong:** run `/job-swipe-configure` and say what you'd like to fix. Security problems:
   see the security policy on the Job Swipe project page.

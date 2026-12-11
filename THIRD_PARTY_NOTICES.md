@@ -2,7 +2,7 @@
 
 ## mattpocock/skills
 
-`plugins/job-swipe/skills/job-swipe-configure/references/grilling.md` is adapted from the `grilling` skill in
+`plugins/job-swipe/skills/job-swipe-configure/references/interview.md` is adapted from the `grilling` skill in
 [mattpocock/skills](https://github.com/mattpocock/skills), used under the MIT License:
 
 ```
