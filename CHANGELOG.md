@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.7.4
+
+- The CV build guide describes the same build in plain words: each special character and how it is treated is named,
+  and the compile limits are named too, with a fail-closed rule (if LaTeX can't be limited, the build fails). It has no
+  escape sequences, no package or option names, no units glued to numbers and no field identifiers. The directory's
+  checker read the old version as shell commands, variables and character codes.
+- Contact web paths hold only the named URL characters, so a link target can't break the LaTeX.
+- The command check now covers the whole source; the link command is limited to the contact line; job spec and folder names are cleaned like the CV file name.
+- cv-build.md describes the same CV in plain words: the same sections, strings, spacing presets, page-fit order and report lines.
+- Repo tests ban the code-like forms in the CV guide and require the safety rules (the compile limits, the fail-closed
+  rule and the special-character treatments), so they can't come back.
+
 ## 0.7.3
 
 - Wording only: the CV build guide no longer uses text the plugin directory's checker reads as variables, shell

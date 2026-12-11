@@ -15,7 +15,7 @@ The Claude plugin directory only accepts Markdown, text, JSON, YAML and images f
 
 - Two people's boards follow the same spec but are not the same file. A fix reaches existing boards only when they're rebuilt.
 - The spec has to be precise enough that a build can be checked against it: an acceptance checklist plus the screenshots.
-- Claude now writes each CV's LaTeX itself. The CV skill makes that safe with an escape table, an allowed list of commands for the document body, and a compile with shell escape off and file access restricted.
+- Claude now writes each CV's LaTeX itself. The CV skill makes that safe with escaping rules for every special character, an allowed list of commands for the document body, and a compile with shell escape off and file access restricted.
 - Building a board, and every scheduled CV run, uses more of Claude's work than running a shipped file did.
 - A CI check fails if the plugin folder holds any file type the directory refuses. Before each release, a board is built from the spec by hand and its screenshots are compared with the reference board's.
 - If Job Swipe's publisher becomes a Verified organization, this decision can be reversed.

@@ -1,6 +1,6 @@
 # Board spec
 
-**Board spec version: 0.7.3.** This file describes a Job Swipe board completely: what it shows, what it looks like,
+**Board spec version: 0.7.4.** This file describes a Job Swipe board completely: what it shows, what it looks like,
 what it stores and how it behaves. `/job-swipe-configure` builds each person's board from it.
 
 ## How to build a board
@@ -10,7 +10,7 @@ what it stores and how it behaves. `/job-swipe-configure` builds each person's b
 2. Write the board as **one HTML file** named job-swipe (with the usual html ending) in the working directory: styles and code inside the file,
    no build step, no frameworks, and no external files: nothing is loaded from outside the person's
    Claude account.
-3. Put `Board spec version: 0.7.3` (this file's version) into the page as the value shown in the preferences
+3. Put `Board spec version: 0.7.4` (this file's version) into the page as the value shown in the preferences
    screen's "Board version" row.
 4. Go through the [acceptance checklist](#acceptance-checklist). Fix every item that fails before you publish.
 5. Look at your build at phone width (390 px), in light and dark, and check it against the "Look" and "Screens"
@@ -343,7 +343,7 @@ Check each item in the HTML before publishing:
       interested" actions, the empty texts.
 - [ ] "Save CV" through the file-saving capability, with the browser-link fallback, and the three failure lines
       (a network error is never called a deletion).
-- [ ] Preferences: brief save, the "Ask why when I pass on a job" checkbox, the schedule rows with "Board version" 0.7.3.
+- [ ] Preferences: brief save, the "Ask why when I pass on a job" checkbox, the schedule rows with "Board version" 0.7.4.
 - [ ] Every control is at least 44 px tall except the small text buttons (Undo, Back, Save CV, tabs, the strip's "Not now" and
       "Don't ask again").
 - [ ] While the strip asks, ✕ and ♥ are fully on screen at 390 × 844.

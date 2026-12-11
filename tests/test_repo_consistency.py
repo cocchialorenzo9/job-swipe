@@ -255,6 +255,54 @@ class PluginDirectoryCheckerTest(unittest.TestCase):
                     hits.append(f"{f.relative_to(REPO)}:{n}: broken link: {line.strip()[:100]}")
         self.assertEqual(hits, [], "\n".join(hits))
 
+    def test_cv_build_reads_as_plain_prose(self):
+        """The directory's checker rejected 0.7.3 for cv-build.md reading as shell commands, variables or character
+        codes. Each pattern below is a form that reading was built from; none may appear anywhere in the file."""
+        forbidden = {
+            "backtick word": r"(?i)backtick",
+            "output variable": r"\bcv_out\b",
+            "PDF toolchain name": r"(?i)pdflatex|poppler",
+            "unit measure": r"\b\d+(\.\d+)?\s?(pt|cm|em)\b",
+            "colour code word": r"(?i)\bhex\b|\bRGB\b|red 27",
+            "script word": r"(?i)\bscripts?\b",
+            "hexadecimal word": r"(?i)hexadecimal",
+            "word limit": r"(?i)word limit",
+            "backticked snake_case name": r"`[a-z]+_[a-z_]+`",
+            "LaTeX command name": (r"(?i)\b(textbackslash|textasciitilde|textasciicircum|textless|textgreater|"
+                                   r"texteuro|glyphtounicode|usenames|dvipsnames|mathpazo|helvet|lmss|lmr|tabcolsep|"
+                                   r"parsep|partopsep|pdftitle|pdfauthor|pdfsubject|urlcolor|linkcolor|hidelinks|"
+                                   r"a4paper|utf8)\b"),
+            "arrow character": r"→",
+            "colon and two slashes": r"(?i)colon and two slashes",
+        }
+        f = PLUGIN / "skills/tailor-cvs/references/cv-build.md"
+        hits = []
+        for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+            for name, pattern in forbidden.items():
+                if re.search(pattern, line):
+                    hits.append(f"{f.relative_to(REPO)}:{n}: {name}: {line.strip()[:120]}")
+        self.assertEqual(hits, [], "\n".join(hits))
+
+    def test_cv_build_keeps_the_safety_rules(self):
+        text = (PLUGIN / "skills/tailor-cvs/references/cv-build.md").read_text(encoding="utf-8").lower()
+        phrases = [
+            "ampersand", "percent sign", "dollar sign", "hash sign", "underscore", "brace", "backslash", "tilde",
+            "caret", "less-than", "greater-than", "vertical bar", "must not run any other program", "never wait for input",
+            "stop at the first error", "write only inside the working folder",
+            "can't be limited in all four ways, don't compile",
+            "unexpected LaTeX command", "92 percent", "Latin Modern Sans", "Latin Modern Roman",
+            "letters, digits, dots, underscores, percent signs, plus signs and hyphens",
+            "the whole source file", "only in the contact line", "never an engine that can run other programs",
+            "six digits or letters a to f", "27 parts red", "exclamation mark", "letters, digits, dots and hyphens",
+            "same rule as the CV file", "anything that is not a letter or digit",
+            "glyph-to-character mapping", "an empty name fails the build", "emptied before the run",
+        ]
+        for phrase in phrases:
+            with self.subTest(phrase):
+                self.assertIn(phrase.lower(), text)
+        with self.subTest("href placement sentence appears exactly once"):
+            self.assertEqual(text.count("The href command may appear only in the contact line".lower()), 1)
+
     def test_link_targets_exist(self):
         for f in self.files():
             for _, _, target in self.LINK.findall(f.read_text(encoding="utf-8")):
