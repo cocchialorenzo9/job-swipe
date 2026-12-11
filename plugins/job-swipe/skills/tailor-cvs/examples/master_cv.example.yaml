@@ -74,7 +74,7 @@ experience:
       - id: dashboards
         priority: 3
         text: >-
-          Gave leadership a weekly view of product health by setting up 6 Looker dashboards
+          Gave leadership a weekly view of product health by building 6 Looker dashboards
       - id: roadmap
         priority: 2
         text: >-

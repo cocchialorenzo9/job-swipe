@@ -30,7 +30,7 @@ class ManifestTest(unittest.TestCase):
 
 class VersionTest(unittest.TestCase):
     def test_changelog_top_entry_is_the_plugin_version(self):
-        top = re.search(r"^## (\S+)", (PLUGIN / "CHANGELOG.md").read_text(), re.M).group(1)
+        top = re.search(r"^## (\S+)", (REPO / "CHANGELOG.md").read_text(), re.M).group(1)
         self.assertEqual(top, plugin_version())
 
     def test_board_spec_version_is_the_plugin_version(self):
@@ -117,7 +117,7 @@ class DirectoryFileTypeTest(unittest.TestCase):
     def test_no_install_commands(self):
         install = re.compile(r"\b(apt(-get)?|brew|pip3?|npm|pnpm|yarn|uv|cargo|gem)\s+(install|add)\b|\|\s*(ba|z)?sh\b")
         for f in self.shipped():
-            if f.suffix.lower() in self.IMAGES or f.name == "CHANGELOG.md":
+            if f.suffix.lower() in self.IMAGES:
                 continue
             for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
                 with self.subTest(f"{f.relative_to(REPO)}:{n}"):
@@ -136,7 +136,7 @@ class DirectoryFileTypeTest(unittest.TestCase):
 
 class PluginWordingTest(unittest.TestCase):
     """The plugin directory's review flags these words in shipped plugin text. Only the link fields of plugin.json
-    may hold addresses. The plugin README and CHANGELOG are checked too, but may name each other and the license."""
+    may hold addresses. The plugin README is checked too, but may name the license."""
     FLAGGED = re.compile(
         r"https?://|www\.|\b[\w-]+\.(com|io|org|net|dev|ai|co|de|app|cafe|jobs)\b|[\w.+-]+@[\w-]+\.[\w.]+"
         r"|@|mailto|CRON_TZ|sha256|\beval\b|\bscript\b|openin_any|openout_any"
@@ -148,7 +148,7 @@ class PluginWordingTest(unittest.TestCase):
     FLAG_OPTIONS = re.compile(r"`[^`\n]*(?<=\s)--?[a-z][\w-]*[^`\n]*`", re.I)
     FILE_NAMES = re.compile(r"README\.md|CHANGELOG\.md|plugin\.json|license|readme|changelog|homepage", re.I)
     LINK_KEYS = {"repository", "homepage", "privacyPolicyUrl"}
-    EXEMPT = {PLUGIN / "README.md", PLUGIN / "CHANGELOG.md"}
+    EXEMPT = {PLUGIN / "README.md"}
     IMAGES = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico"}
 
     @classmethod

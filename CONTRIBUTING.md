@@ -84,13 +84,13 @@ Your real board and scheduled tasks keep running the plugin you installed from t
 ## Making a release
 
 - Every pull request that changes anything under `plugins/` bumps `version` in
-  `plugins/job-swipe/.claude-plugin/plugin.json` and adds a `plugins/job-swipe/CHANGELOG.md` entry with the same
+  `plugins/job-swipe/.claude-plugin/plugin.json` and adds an entry to the repository-root `CHANGELOG.md` with the same
   version. CI checks this. The "Board spec version" in `board-spec.md` (both places) and `BOARD_VERSION` in the
   reference board always equal that version, so bump them too, even when the board didn't change.
 - A board design change means: change `board-spec.md`, make the reference board match it, and run
   `capture_spec_screens.py`. Existing boards only change when their owner accepts the rebuild that
-  `/job-swipe-configure` offers, so describe board changes in the changelog in words people understand: Claude
-  reads that entry to them.
+  `/job-swipe-configure` offers, so also add them to the "Board changes by version" list at the end of
+  `board-spec.md`, in words people understand: Claude reads those entries to them.
 - Before a release that touches the board spec or `cv-build.md`, build from them by hand: run
   `/job-swipe-configure` on a throwaway test board (example persona) and compare its screenshots with
   `reference/board/screens/` side by side, light and dark; and make one tailored CV for the example job spec. Do the board

@@ -1,6 +1,6 @@
 # Board spec
 
-**Board spec version: 0.7.0.** This file describes a Job Swipe board completely: what it shows, what it looks like,
+**Board spec version: 0.7.1.** This file describes a Job Swipe board completely: what it shows, what it looks like,
 what it stores and how it behaves. `/job-swipe-configure` builds each person's board from it.
 
 ## How to build a board
@@ -10,7 +10,7 @@ what it stores and how it behaves. `/job-swipe-configure` builds each person's b
 2. Write the board as **one HTML file** named `job-swipe.html` in the working directory: styles and code inside the file,
    no build step, no frameworks, and no external files: nothing is loaded from outside the person's
    Claude account.
-3. Put `Board spec version: 0.7.0` (this file's version) into the page as the value shown in the preferences
+3. Put `Board spec version: 0.7.1` (this file's version) into the page as the value shown in the preferences
    screen's "Board version" row.
 4. Go through the [acceptance checklist](#acceptance-checklist). Fix every item that fails before you publish.
 5. Look at your build at phone width (390 px), in light and dark, and check it against the "Look" and "Screens"
@@ -27,7 +27,7 @@ Job fields were copied from web pages written by strangers. The board treats eve
   `>`, `"` and `'` in every value, including ids used inside attributes.
 - A link is only made from a value that starts with the web scheme http or https followed by a colon and two slashes
   (any letter case). Anything else
-  shows no link. Every link opens in a new tab with `rel="noopener"`.
+  shows no link. Every link opens in a new tab with the noopener link relation.
 - No requests except: the board's own storage and its stored files (a job's `cvUrl`, or `/_blob/` + the URL-encoded
   `cvAssetId`). No scripts, styles, fonts or images from anywhere else.
 - Never run stored data as code, and never build event handlers from data.
@@ -72,12 +72,12 @@ then update it if it exists, otherwise create it with just these fields.
 
 ## Look
 
-### Colour tokens
+### Colour values
 
-Define these once and use only them. Dark values apply when the system is dark, unless the page root has
-`data-theme="light"`; `data-theme="dark"` forces dark. Also set `color-scheme: dark` in dark mode.
+Define these once and use only them. Dark values apply when the system is dark, unless the page root's
+data-theme attribute is set to light; set to dark, it forces dark. Also set `color-scheme: dark` in dark mode.
 
-| Token | Light | Dark | Used for |
+| Name | Light | Dark | Used for |
 |---|---|---|---|
 | bg | `#f6f5f3` | `#171615` | Page background |
 | card | `#ffffff` | `#232220` | Cards, buttons, boxes |
@@ -123,7 +123,7 @@ Define these once and use only them. Dark values apply when the system is dark, 
 |---|---|
 | Swipe card | Radius 20, 1 px border, shadow, padding 22; fills a 480 px tall stage |
 | List cards (tabs) | Radius 16, 1 px border, shadow, padding 16, 12 px apart |
-| Preference boxes | Radius 16, 1 px border, card background, padding 16, 14 px apart; heading 14 px bold in text, 6 px below; helper text 12.5 px sub, line height 1.45, 10 px below |
+| Preference boxes | Radius 16, 1 px border, card background, padding 16, 14 px apart; heading 14 px bold in text, 6 px below; hint text 12.5 px sub, line height 1.45, 10 px below |
 | ♥ count pill | Fully round, 1 px border, card background, 44 px tall, padding 8×12, 12.5 px semibold |
 | ⚙ button | A 44 × 44 px circle (no padding), 1 px border, card background, the gear 20 px and centred; the same height as the ♥ pill |
 | Like / pass buttons | 56 px circles, 1 px border, card background, soft shadow, 22 px symbol in like / pass colour, 16 px apart, centred |
@@ -329,8 +329,8 @@ It sits above the card, between the counts line and the stage, and asks only aft
 Check each item in the HTML before publishing:
 
 - [ ] One file, with no external URLs at all: no code, stylesheet, font or image loaded from outside.
-- [ ] Every stored value is escaped or inserted as text; links only from `http(s)` values, with `rel="noopener"`.
-- [ ] All the colour tokens above, in light and in dark, with the `data-theme` overrides.
+- [ ] Every stored value is escaped or inserted as text; links only from `http(s)` values, with the noopener link relation.
+- [ ] All the colour values above, in light and in dark, with the `data-theme` overrides.
 - [ ] Every text in quotes in this spec appears word for word.
 - [ ] Swipe: drag thresholds 80 px (stamps) and 110 px (swipe), arrow keys, buttons, "Already applied", undo.
 - [ ] A note typed before a swipe is saved with that job, and the input is empty for the next card.
@@ -344,7 +344,7 @@ Check each item in the HTML before publishing:
       interested" actions, the empty texts.
 - [ ] "Save CV" through the file-saving capability, with the browser-link fallback, and the three failure lines
       (a network error is never called a deletion).
-- [ ] Preferences: brief save, the "Ask why when I pass on a job" checkbox, the schedule rows with "Board version" 0.7.0.
+- [ ] Preferences: brief save, the "Ask why when I pass on a job" checkbox, the schedule rows with "Board version" 0.7.1.
 - [ ] Every control is at least 44 px tall except the small text buttons (Undo, Back, Save CV, tabs, the strip's "Not now" and
       "Don't ask again").
 - [ ] While the strip asks, ✕ and ♥ are fully on screen at 390 × 844.

@@ -10,9 +10,9 @@ compile runs with outside programs turned off and file access locked to the work
 
 ## 1. Tools
 
-You need a LaTeX distribution that makes PDFs (pdfLaTeX), with the Latin Modern fonts, and poppler's PDF tools for reading a PDF's text and page count. The Latin Modern package file `lmodern.sty` must be findable by TeX: the distribution's file lookup tool returns a path for it.
+You need a LaTeX distribution that makes PDFs (pdfLaTeX), with the Latin Modern fonts, and poppler's PDF tools for reading a PDF's text and page count. The Latin Modern file `lmodern.sty` must already be available to TeX.
 
-If any is missing, the build fails with "Missing tools: <names>. Add a LaTeX distribution with the Latin Modern fonts and poppler where Claude builds CVs, then try again." Never add software yourself.
+If any is missing, the build fails with "Missing tools: <names>." Work only with the tools already there.
 
 ## 2. Collect the content
 
@@ -52,7 +52,7 @@ Collapse all whitespace (spaces, tabs, line breaks) to single spaces, then repla
 | Character | Becomes |
 |---|---|
 | `\` | `\textbackslash{}` |
-| `&` `%` `$` `#` `_` `{` `}` | `\&` `\%` `\$` `\#` `\_` `\{` `\}` |
+| ampersand, percent, dollar sign, hash, underscore, opening brace, closing brace | the same character with a backslash before it |
 | `~` | `\textasciitilde{}` |
 | `^` | `\textasciicircum{}` |
 | `<` `>` `\|` | `\textless{}` `\textgreater{}` `\textbar{}` |
@@ -65,17 +65,17 @@ Collapse all whitespace (spaces, tabs, line breaks) to single spaces, then repla
 | `…` | `...` |
 | `•` | nothing |
 | non-breaking space | `~` |
-| `→` `×` `≈` | `$\rightarrow$` `$\times$` `$\approx$` |
+| `→` `×` `≈` | the math-mode commands rightarrow, times and approx (each wrapped in math mode) |
 
-Text that goes into the PDF's metadata (title, author, subject) only escapes `\ { } % # & ~ ^ $ _` the same way.
+Text that goes into the PDF's metadata (title, author, subject) only escapes backslash, braces, percent, hash, ampersand, tilde, caret, dollar sign and underscore, the same way as above.
 
 **Contact entries**, each on its own:
-- A clean email address (letters, digits, `. _ % + -`, then the at sign, then a domain with a dot and a 2+ letter
+- A clean email address (letters, digits, dots, underscores, percent signs, plus signs and hyphens, then the at sign, then a domain with a dot and a 2+ letter
   ending, nothing else) → an email link to the address (LaTeX `\href` with the email scheme) showing the escaped address.
 - A clean web address (optionally starting with the web scheme (http or https, then a colon and two slashes), domain labels of letters, digits and hyphens, a 2+
   letter ending, then an optional path of URL characters only, no spaces) → `\href{<address with the secure web scheme added if
   it had none>}{<escaped address without the scheme>}`.
-- In every link target, email or web, write `%` as `\%` and `#` as `\#` (an unescaped `%` would cut the rest of
+- In every link target, email or web, put a backslash before every percent sign and hash (an unescaped percent sign would cut the rest of
   the line off and break the compile).
 - Anything else → escaped plain text. If it contains the at sign, or a dot and no space, it was probably meant as an
   address: report "Contact shown without link: <entry>".
@@ -86,22 +86,22 @@ Text that goes into the PDF's metadata (title, author, subject) only escapes `\ 
 
 In this order:
 
-| Item | Setting |
+| Item | Value |
 |---|---|
 | Document class | `article`, options: the preset's font size, `a4paper` |
 | `geometry` | `a4paper`, top / bottom from the preset, left and right = the preset's side margin |
-| Text layer | `\input{glyphtounicode}`, then `\pdfgentounicode=1` |
+| Text layer | load the glyphtounicode file, then turn the pdfgentounicode option on (value 1) |
 | `inputenc` | `utf8` |
 | `fontenc` | `T1` |
 | `lmodern` | always |
-| Font | charter → package `charter`; palatino → package `mathpazo`; sans → package `helvet` with `scaled=0.92` and the sans family as default; classic → nothing more |
+| Font | charter → package `charter`; palatino → package `mathpazo`; sans → package `helvet` scaled to 0.92 and the sans family as default; classic → nothing more |
 | `textcomp` | always |
 | Euro command | define `\euro`: classic → `\texteuro`; sans → `\texteuro` in the `lmss` family; charter and palatino → `\texteuro` in the `lmr` family |
 | `enumitem`, `titlesec` | always |
 | `xcolor` | options `usenames,dvipsnames`; define colour `accent` from the style's hex |
-| `hyperref` | option `hidelinks`; then set `colorlinks=true`, `urlcolor=accent`, `linkcolor=accent`, `pdftitle` "<name> - CV", `pdfauthor` the name, `pdfsubject` the headline (metadata-escaped) |
+| `hyperref` | option `hidelinks`; then turn colorlinks on, set urlcolor and linkcolor to accent, `pdftitle` "<name> - CV", `pdfauthor` the name, `pdfsubject` the headline (metadata-escaped) |
 | Page | `\pagestyle{empty}`, paragraph indent 0, `\tabcolsep` 0, `\linespread` = the preset's spread |
-| No hyphenation | `\hyphenpenalty=10000`, `\exhyphenpenalty=10000`, `\emergencystretch=3em` (split words break keyword matching) |
+| No hyphenation | hyphenpenalty and exhyphenpenalty both 10000, emergencystretch 3em (split words break keyword matching) |
 | Section headings | bold, ragged right, uppercase, in `accent` if `color_headings` else black, no number; a rule in the same colour under each, 3 pt closer than normal; space before / after from the preset |
 | Lists | itemize: left margin 1.4em, bullet `\textbullet`, item spacing from the preset, top 2pt, parsep 0, partopsep 0 |
 | `\role{title}{company and place}{dates}` | bold title, ` \textbar\ `, company and place, dates pushed right, end of paragraph |
@@ -128,10 +128,8 @@ In this order:
 Between `\begin{document}` and `\end{document}`, these are the only commands allowed:
 `\begin{center}` `\end{center}` `\begin{itemize}` `\end{itemize}` `\section` `\item` `\role` `\skillrow` `\edu`
 `\textbf` `\itshape` `\small` `\LARGE` `\bfseries` `\MakeUppercase` `\par` `\\` `\vspace` `\href` `\textbar`, and
-the outputs of the escape table (`\&` `\%` `\$` `\#` `\_` `\{` `\}` `\textbackslash` `\textasciitilde`
-`\textasciicircum` `\textless` `\textgreater` `\euro` `\rightarrow` `\times` `\approx`). `\href` appears only in
-the contact line, with a target made by the contact rule. `$` appears only around `\rightarrow`, `\times` and
-`\approx`.
+the escaped characters from the escape table, and the textbackslash, textasciitilde, textasciicircum, textless, textgreater, euro, rightarrow, times and approx commands. `\href` appears only in
+the contact line, with a target made by the contact rule. Math mode appears only around those three symbols.
 
 **Before every compile**, read the body back and check every backslash against this list. Anything else (for
 example `\input`, `\include`, `\write`, `\immediate`, `\openin`, `\read`, `\catcode`, `\def`, `\newcommand`,
