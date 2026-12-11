@@ -1,6 +1,7 @@
 ---
 name: job-swipe-configure
-description: "Configures a personal Job Swipe board — a swipeable job feed that a scheduled search fills with matching jobs, plus a tailored one-page CV for every liked job. Runs a thorough interview first (CV facts, target jobs, rhythm, CV look), then builds or updates everything. Use for \"/job-swipe-configure\", \"/job-swipe:job-swipe-configure\", \"set up Job Swipe\", \"configure Job Swipe\", \"change my Job Swipe setup\", \"update my CV details for Job Swipe\", \"search more/less often\", \"pause Job Swipe\", or when given a Job Swipe board link to reconfigure."
+description: >-
+  Configures a personal Job Swipe board — a swipeable job feed that a scheduled search fills with matching jobs, plus a tailored one-page CV for every liked job. Runs a thorough interview first (CV facts, target jobs, rhythm, CV look), then builds or updates everything. Use for "/job-swipe-configure", "set up Job Swipe", "configure Job Swipe", "change my Job Swipe setup", "update my CV details for Job Swipe", "search more/less often", "pause Job Swipe", or when given a Job Swipe board link to reconfigure.
 ---
 
 # Job Swipe — configure
@@ -9,21 +10,21 @@ One skill for both first-time setup and later changes. You are talking to someon
 plain, warm, short messages. Never mention YAML, LaTeX, JSON, databases, cron, skills or plugins — say "your board",
 "your search brief", "your CV details", "your schedule".
 
-Files (paths relative to this SKILL.md):
-- `references/interview.md` — HOW to interview (one question at a time, progress count, facts vs decisions). Read it first.
-- `references/design-tree.md` — WHAT to cover, in which order, with recommended defaults.
-- `references/brief-template.md` — the search brief format.
-- `references/task-prompts.md` — the scheduled-task prompts.
-- `../../references/board-data.md` — which tools touch the board, and how to handle a refused write.
-- `../../references/board-spec.md` — how to build the board page. Its "Board spec version" is the board version.
+Files (paths relative to this skill's main file):
+- [interview guide](references/interview.md) — HOW to interview (one question at a time, progress count, facts vs decisions). Read it first.
+- [design tree](references/design-tree.md) — WHAT to cover, in which order, with recommended defaults.
+- [brief template](references/brief-template.md) — the search brief format.
+- [task prompts](references/task-prompts.md) — the scheduled-task prompts.
+- [board data notes](../../references/board-data.md) — which tools touch the board, and how to handle a refused write.
+- [board design](../../references/board-spec.md) — how to build the board page. Its "Board spec version" is the board version.
   Its last section, "Board changes by version", lists what changed on the board in each version (for offering a board rebuild).
-- `../tailor-cvs/references/cv-build.md` — how to build a CV; `../tailor-cvs/examples/master_cv.example.yaml`
-  (structure + rules for CV details, incl. `style`), `../tailor-cvs/examples/job_spec.example.yaml`.
+- [CV build guide](../tailor-cvs/references/cv-build.md) — how to build a CV; [example CV details](../tailor-cvs/examples/master_cv.example.yaml)
+  (structure + rules for CV details, incl. `style`), [example job spec](../tailor-cvs/examples/job_spec.example.yaml).
 
 ## 0. Detect the situation
 
 1. Tools: you need the Artifact tool and the scheduled-task tools (`create_trigger`, `update_trigger`,
-   `list_triggers`; load them first if they aren't available yet). Read and write board data as `../../references/board-data.md`
+   `list_triggers`). If one is absent, tell the person and stop. Read and write board data as [board data notes](../../references/board-data.md)
    says. Without scheduled tasks, say plainly
    this needs a paid Claude plan (Pro or higher) in the Claude app, and stop.
 2. Find an existing board: a board URL in the request, or Artifact `list` → an artifact titled "Job Swipe".
@@ -45,19 +46,19 @@ Wait for the CV. Read every file and public link fully before the next question,
 
 ## 2. Interview until the frontier is empty
 
-Follow `references/interview.md` over the tree in `references/design-tree.md`:
+Follow [interview guide](references/interview.md) over the tree in [design tree](references/design-tree.md):
 - Front-load the CV deep dive (branch B): you want every role, project, education detail and the numbers behind
   achievements. Branch C (what jobs) can come in between B's questions once A is done.
 - Branch E (CV look) only if they want tailored CVs; finish it with **E-proto**: build a sample CV from their real
-  facts in the agreed style (write `master_cv.yaml` + a small spec for their #1 target role, and build it as
-  `../tailor-cvs/references/cv-build.md` says; the report must say `ATS text check: OK` and stay within the page
+  facts in the agreed style (write the CV details file plus a small spec for their #1 target role, and build it as
+  [CV build guide](../tailor-cvs/references/cv-build.md) says; the report must say `ATS text check: OK` and stay within the page
   limit), look at a small image of each page yourself, send them the PDF (with your file-sharing tool, e.g. SendUserFile; if you have none, tell them where the PDF is saved so they can open it), and ask
   about the look and feel of what they see. Iterate up to 3 times.
 
 While interviewing, keep two drafts up to date in your working directory:
-- `brief.md` — the search brief (`references/brief-template.md`), in their language, only their facts and choices.
-- `master_cv.yaml` — their CV details, exactly in the structure and under the rules of
-  `../tailor-cvs/examples/master_cv.example.yaml`, including `style` (from branch E), `tracks` (branch F) and
+- the brief file — the search brief ([brief template](references/brief-template.md)), in their language, only their facts and choices.
+- the CV details file — their CV details, exactly in the structure and under the rules of
+  [example CV details](../tailor-cvs/examples/master_cv.example.yaml), including `style` (from branch E), `tracks` (branch F) and
   `never_list`. Truth only: rewording into XYZ bullets is fine; new facts are not. Plain text, no LaTeX.
 
 ## 3. Shared understanding — confirm before building
@@ -72,25 +73,25 @@ Ask: "Shall I build it like this?" Build nothing until they say yes. Changes →
 
 ## 4. Build
 
-1. **Board** (skip if reusing an empty one): build the board page from `../../references/board-spec.md`,
+1. **Board** (skip if reusing an empty one): build the board page from [board design](../../references/board-spec.md),
    following its "How to build a board" steps: the acceptance checklist and the look check come before
    publishing. Publish it as the spec says. Keep the returned URL as BOARD_URL.
 2. **Profile**: `write_db` `set` collection `profile`, doc `me`:
-   `name, timezone (IANA), language (of the brief), brief (text of brief.md), pickiness ("open" | "selective" |
+   `name, timezone (IANA), language (of the brief), brief (text of the brief file), pickiness ("open" | "selective" |
    "exceptional"), maxNewPerRun, searchSchedule (human text, e.g. "Monday and Thursday mornings"), cvEnabled,
-   cvSchedule (human text, omit if off), learned ([]), skippedPostings ([]), configuredAt (ISO now), boardUrl, kitVersion (the "Board spec version" in `../../references/board-spec.md`),
+   cvSchedule (human text, omit if off), learned ([]), skippedPostings ([]), configuredAt (ISO now), boardUrl, kitVersion (the "Board spec version" in [board design](../../references/board-spec.md)),
    boardVersion (the same value; when reusing a board, keep its old value)`.
 3. **CV details** (if CVs on): `write_db` `set` collection `profile`, doc `cv`:
-   `{masterYaml: <full text of master_cv.yaml>, updatedAt: <ISO now>}`.
+   an object with masterYaml (the full text of the CV details file) and updatedAt (ISO now).
 4. **Check**: `read_db` `get` profile/me — the brief must be there.
 5. **Schedules** with `create_trigger` (in their own time zone, at times a few minutes off the hour), prompts from
-   `references/task-prompts.md` with BOARD_URL filled in:
+   [task prompts](references/task-prompts.md) with BOARD_URL filled in:
    - "Job Swipe: find jobs" — e.g. twice a week, Monday and Thursday at 7:47; or weekdays; or once a week, on Monday.
    - "Job Swipe: tailored CVs" (if on) — e.g. weekdays at 17:52. It exits at once on days with
      nothing new, so it costs little.
    Save the ids: `write_db` `update` profile/me with `searchTaskId`, `cvTaskId`.
-   Unless the create result shows the task runs without asking for approval, tell them, as their choice: "Right now each scheduled run waits for you to approve it. That's the safest choice, and you can keep it. You can change this for each Job Swipe task in Scheduled tasks in Claude." Never change it for them, and don't ask again if they decide to keep approving runs.
-6. **First batch** (if they said yes in G1): follow `../find-jobs/SKILL.md` for BOARD_URL here and now (max 6
+   Tell them: "Each scheduled run may ask you to approve it first."
+6. **First batch** (if they said yes in G1): follow [job search skill](../find-jobs/SKILL.md) for BOARD_URL here and now (max 6
    cards, skip its notification step).
 
 ## 5. Wrap up (4–6 short lines)
@@ -107,12 +108,12 @@ Ask: "Shall I build it like this?" Build nothing until they say yes. Changes →
 ## 6. Reconfigure mode
 
 1. Read profile/me (and profile/cv). Show the current setup in 4–5 lines (jobs, rhythm, CV look, last configured).
-   **Board version.** If `boardVersion` is missing or older than the "Board spec version" in
-   `../../references/board-spec.md`, and the "Board changes by version" section lists at least one version newer
-   than their `boardVersion`, offer a rebuild before anything else, in one short message (no listed change → no
+   **Board version.** If `boardVersion` is missing or lower than the "Board spec version" in
+   [board design](../../references/board-spec.md), and the "Board changes by version" section lists at least one version after
+   their `boardVersion`, offer a rebuild before anything else, in one short message (no listed change → no
    offer: just save the new `boardVersion` and carry on):
-   - What's new: the entries in the "Board changes by version" section of `../../references/board-spec.md` that are
-     newer than their `boardVersion`, in 2–4 plain bullets (what they'd see or be able to do, not how it's built).
+   - What's new: the entries in the "Board changes by version" section of [board design](../../references/board-spec.md) that come
+     after their `boardVersion`, in 2–4 plain bullets (what they'd see or be able to do, not how it's built).
    - Risks: the new board is built fresh, so it can look or behave a little differently, and a small slip in the
      build could break something on it. Their jobs, swipes, notes, CVs and link stay, because the board's storage
      and URL don't change.
@@ -131,17 +132,17 @@ Ask: "Shall I build it like this?" Build nothing until they say yes. Changes →
      / `maxNewPerRun` / `pickiness`.
    - CV details or look → edit the YAML from profile/cv, rebuild a sample (E-proto) if the look changed,
      `set` profile/cv.
-   - CVs on → build CV details (branches B, E, F) if missing; turn the CV task on with `update_trigger` (using `cvTaskId`) or create it if there is none; `cvEnabled: true`.
-     CVs off → remove stored CVs (below), turn it off with `update_trigger`, `cvEnabled: false`. Then ask once
-     whether to delete their CV details too; if yes, `set` profile/cv to `{deletedAt: <ISO now>}`.
+   - CVs on → build CV details (branches B, E, F) if missing; turn the CV task on with `update_trigger` (using `cvTaskId`) or create it if there is none; `cvEnabled` to true.
+     CVs off → remove stored CVs (below), turn it off with `update_trigger`, `cvEnabled` to false. Then ask once
+     whether to delete their CV details too; if yes, `set` profile/cv to a doc whose only field is deletedAt, holding the current time as an ISO date.
    - Pause/stop → remove stored CVs (below), then disable both tasks.
    - Delete everything → only if they explicitly ask, after saying it can't be undone: remove stored CVs, delete
      both scheduled tasks (or, without a tool for that, tell them to delete the two "Job Swipe" tasks in
      Scheduled tasks), then delete the board with Artifact `delete`. This is the only place a board is deleted.
 
    **Remove stored CVs** (the scheduled CV task stops running once it's off, so nothing else would delete them):
-   `read_db` `query` collection `jobs` where `cvAssetId != ""`, and where `cvDeleteAssetId != ""`. For each doc,
-   follow `../tailor-cvs/SKILL.md` step 1 (unlink first, then `delete_asset`, never `delete`), but with
-   `cvStatus: "removed"` instead of `"expired"`. A delete that still fails after 3 tries: tell them which jobs'
+   `read_db` `query` collection `jobs` where cvAssetId is set to non-empty text, and where cvDeleteAssetId is set to non-empty text. For each doc,
+   follow [CV skill](../tailor-cvs/SKILL.md) step 1 (unlink first, then `delete_asset`, never `delete`), but with
+   `cvStatus` to "removed" instead of `"expired"`. A delete that still fails after 3 tries: tell them which jobs'
    CVs are still on the board.
 5. Confirm in one line what changed.

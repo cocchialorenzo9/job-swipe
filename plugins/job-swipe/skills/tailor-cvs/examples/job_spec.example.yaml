@@ -1,6 +1,6 @@
 # JOB SPEC — how to show the master CV for ONE job. Every field is optional.
 # Plain text everywhere (no LaTeX escaping needed).
-# used in the file name: <Name>_CV_Example_Corp.pdf
+# used in the file name: the person's name, then CV, then Example Corp, joined by underscores
 company: Example Corp
 # one of the master's `tracks` (picks headline, skill order, default bullets)
 track: product

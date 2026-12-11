@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.7.2
+
+- Wording only: the CV build guide and the other plugin files no longer use code-like text the plugin directory's
+  checker flags (file names written as code, placeholders in angle brackets, backslash commands and character
+  escapes). Escapes, the list of allowed LaTeX commands and the locked-down compile are described in words and
+  work the same. Your board doesn't change, and there's nothing to rebuild.
+- The plugin no longer tells Claude to load tools or skills, to name skills or plugins by identifier in the task
+  prompts (they now ask for the job search or the CVs in plain words), to add or install anything, or to change
+  scheduled-task approval settings. It no longer builds job-board API links: a posting is checked only by opening
+  its own link or the company's careers page. Code-like operators, JSON-like literals, CSS pairs, path-like text
+  and escaped quotes in skill descriptions are written in words or plain quotes. The notification summary no longer
+  asks for special tags. The interview file's attribution line moved to the third-party notices.
+- Wording only: no text tells you to get a newer or updated app any more. The CV-attach notice now just says what
+  happened, and a few lines about older apps, boards and file checks are reworded. The board design says that
+  capitalised words and field names in quoted texts are filled in with real values.
+
 ## 0.7.1
 
 - Wording only: more plugin text reworded for the plugin directory's rules. The search now does all its work itself.
