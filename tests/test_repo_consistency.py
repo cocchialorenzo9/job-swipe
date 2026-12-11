@@ -135,8 +135,8 @@ class DirectoryFileTypeTest(unittest.TestCase):
 
 
 class PluginWordingTest(unittest.TestCase):
-    """The plugin directory's review flags these words in shipped plugin text. The top-level README, the
-    CHANGELOG and the link fields of plugin.json are exempt."""
+    """The plugin directory's review flags these words in shipped plugin text. Only the link fields of plugin.json
+    may hold addresses. The plugin README and CHANGELOG are checked too, but may name each other and the license."""
     FLAGGED = re.compile(
         r"https?://|www\.|\b[\w-]+\.(com|io|org|net|dev|ai|co|de|app|cafe|jobs)\b|[\w.+-]+@[\w-]+\.[\w.]+"
         r"|@|mailto|CRON_TZ|sha256|\beval\b|\bscript\b|openin_any|openout_any"
@@ -158,7 +158,7 @@ class PluginWordingTest(unittest.TestCase):
     def test_plugin_text_has_no_flagged_words(self):
         hits = []
         for f in sorted(PLUGIN.rglob("*")):
-            if not f.is_file() or f.suffix.lower() in self.IMAGES or f in self.EXEMPT:
+            if not f.is_file() or f.suffix.lower() in self.IMAGES:
                 continue
             rel = f.relative_to(REPO)
             text = f.read_text(encoding="utf-8")
@@ -168,7 +168,7 @@ class PluginWordingTest(unittest.TestCase):
                         hits.append(f"{rel}: key {key!r} has a flagged word or address")
                 continue
             for n, line in enumerate(text.splitlines(), 1):
-                if self.flags(line) or self.FILE_NAMES.search(line):
+                if self.flags(line) or (f not in self.EXEMPT and self.FILE_NAMES.search(line)):
                     hits.append(f"{rel}:{n}: {line.strip()[:150]}")
         self.assertEqual(hits, [], "flagged words or addresses in plugin text:\n" + "\n".join(hits))
 

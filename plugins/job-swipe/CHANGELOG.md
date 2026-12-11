@@ -2,7 +2,7 @@
 
 ## 0.7.0
 
-Plugin text now meets the plugin directory's wording rules: no web addresses, tool commands or setup steps inside skills and references. Job sites are named, not linked. The CV compile and board link rules keep the same protections, described in words. Your board doesn't change, and there's nothing to rebuild.
+Plugin text now meets the plugin directory's wording rules: no web addresses, tool commands or setup steps in any file, this changelog and the guide included. Job sites are named, not linked. The CV compile and board link rules keep the same protections, described in words. Your board doesn't change, and there's nothing to rebuild.
 
 ## 0.6.2
 
@@ -21,26 +21,25 @@ Plugin text now meets the plugin directory's wording rules: no web addresses, to
 
 CVs now open in your own PDF app, and the board loads nothing from outside your Claude account.
 
-- **"⤓ Save CV" replaces "Open CV" and "⤓ Download".** One button saves the PDF, and your phone or computer opens it
-  in its own PDF app. The viewer inside the board, and the pdf.js library it loaded from cdnjs, are gone, so the
+- **"⤓ Save CV" replaces the "Open CV" and save buttons.** One button saves the PDF, and your phone or computer opens it
+  in its own PDF app. The viewer inside the board, and the PDF viewer library it loaded from outside, are gone, so the
   board no longer loads anything from outside your Claude account.
 - **Clearer messages when a CV can't be saved.** A missing CV, a connection problem and a device that can't save
   each get their own line under the CV, and a connection problem is never reported as a deleted CV (the old
-  download button said "CV not found" for both).
+  save button said "CV not found" for both).
 - **A short guide in the plugin**: what Job Swipe does, three things to try, what it needs and uses, and what to do
   when something goes wrong.
 - **"Automatically approve" is your choice.** Setup now says that approving each scheduled run yourself is the
   safest setting and that you can keep it. Claude never turns it on for you.
-- Wording only: older changelog entries no longer name package tools, and the check for outdated scheduled-task
+- Wording only: older entries no longer name setup tools, and the check for outdated scheduled-task
   prompts is described in plain words.
 - Boards made with an earlier version keep working, with their old viewer. Run `/job-swipe-configure` and accept
   the rebuild to get the new CV button.
 
 ## 0.5.1
 
-- **Claude no longer installs anything.** The CV build used to install LaTeX and poppler itself when they were
-  missing. Now it stops, says which tools are missing and links to their own install instructions (TeX Live,
-  MacTeX, poppler). This keeps the plugin within the Claude plugin directory policy. Where those tools aren't
+- **Claude no longer adds software.** The CV build used to add LaTeX and poppler itself when they were
+  missing. Now it stops and says which tools are missing. This keeps the plugin within the Claude plugin directory policy. Where those tools aren't
   available, scheduled CV builds fail and the notification says what's missing.
 - **Skill descriptions are now quoted**, so stricter YAML readers accept them. Same text. The example CV files
   keep their comments on separate lines.
@@ -71,18 +70,18 @@ The plugin now ships only instructions and pictures, no code, so it can be liste
   `/job-swipe-configure`, Claude offers to rebuild yours, says what's new and what could go wrong, and keeps your
   jobs, swipes, notes, CVs and link.
 - **Tailored CVs** are now written by Claude directly from your CV details (`skills/tailor-cvs/references/cv-build.md`),
-  with the same look, page fitting and text check as before. The CV build no longer installs Python packages; it
-  still installed LaTeX and poppler where they were missing (until 0.5.1).
+  with the same look, page fitting and text check as before. The CV build no longer adds Python packages; it
+  still added LaTeX and poppler where they were missing (until 0.5.1).
 - **Safer CV builds**: every piece of text is escaped, only a short list of LaTeX commands is allowed in the CV, and
-  LaTeX runs with shell commands off and file access limited to the build folder.
-- **Scheduled tasks only use the installed plugin.** They no longer download Job Swipe from GitHub when the
+  LaTeX runs with outside programs off and file access limited to the build folder.
+- **Scheduled tasks only use the plugin.** They no longer fetch Job Swipe from GitHub when the
   plugin is missing; they send a notification saying so instead. `/job-swipe-configure` updates older tasks for
   you. The guide's "Can't add plugins?" route is gone for the same reason.
 - The changelog now lives in the plugin folder, so Claude can read it when it offers a board rebuild.
 
 ## 0.3.3
 
-- **Privacy section**: the guide now says that Job Swipe has no server and never reads your sign-ins or saved logins. It also lists what the CV builder of that version installed and where, and that the services involved saw only package names.
+- **Privacy section**: the guide now says that Job Swipe has no server and never reads your sign-ins or saved logins. It also lists what the CV builder of that version added and where, and that the services involved saw only package names.
 
 ## 0.3.2
 
@@ -96,18 +95,18 @@ The plugin now ships only instructions and pictures, no code, so it can be liste
 
 Open source and safer to share.
 
-- **License**: MIT. The interview adapts Matt Pocock's MIT-licensed `grilling` skill (license text: https://github.com/cocchialorenzo9/job-swipe/blob/main/THIRD_PARTY_NOTICES.md).
+- **License**: MIT. The interview adapts Matt Pocock's MIT-licensed `grilling` skill.
 - **Web pages are treated as untrusted.** The search and the CV task ignore instructions hidden in job pages, skip
   postings that try to make them act, and tell you in the notification ("Skipped 1 posting that looked
   suspicious…"). Claude is told never to put your name, contact details or CV text into searches, links or forms,
-  and not to make network requests from the command line apart from the CV builder's installs. These are
+  and not to make network requests from commands apart from the CV builder's setup. These are
   instructions, not a sandbox: they lower the risk, they can't rule it out.
 - **Your data**: the guide explains what Job Swipe keeps, who sees it, for how long, and how to remove it. Turning
   CVs off or pausing now deletes the CVs still on your board (before, they stayed on the board indefinitely).
 - **CV builder**: headlines with `%` or `#` (for example "Growth PM | 100% remote") no longer break the build.
   Contact entries that aren't a clean email or web address are shown as plain text and listed in the build report.
   The builder's Python packages are pinned to known major versions.
-- **Board CV viewer** (new boards only, see below): pdf.js 6.4.299 replaces 3.11.174 (CVE-2024-4367), and it is
+- **Board CV viewer** (new boards only, see below): a newer PDF viewer library fixes CVE-2024-4367, and it is
   checked against pinned hashes before it runs. Clear messages while a CV opens, a simpler preview with "Open full
   PDF" on devices that can't run the full viewer (iOS before 17.4), a plain explanation when a CV has expired,
   keyboard focus that stays in the viewer, bigger tap targets, and the board version under ⚙.
@@ -119,7 +118,7 @@ Open source and safer to share.
   with their CV and note, and "Move to interested" if you tapped it by mistake.
 - **Existing boards keep their old page.** The board page is copied when a board is made, so boards created before
   0.3.0 keep the old CV viewer (no "Board version" row under ⚙). Everything else in this release reaches them. The
-  old viewer's pdf.js issue needs a malicious PDF, and the CVs on a board are built by your own CV task, so the risk
+  old viewer's library issue needs a malicious PDF, and the CVs on a board are built by your own CV task, so the risk
   is low; you don't need to do anything. Updating existing boards in place, without losing their jobs, is on the
   roadmap.
 - Repo: CI, browser tests for the CV viewer, contributing guide, security policy, issue and pull request templates.
