@@ -1,0 +1,8 @@
+{"level": 3, "use": "personal", "core": "current status of doc jobs/test1 (pending or liked) and one button Mark as liked", "asked": "", "theme": false, "build": "bike",
+"things": ["rubber stamp", "tag", "toggle switch", "ticket", "sticker", "index card"],
+"ideas": [
+{"name": "Status tag", "body": "a large rounded tag shape holding the status word, tag turns from gray to green when liked", "holds": "tag holds the status word", "detail": "no string, no hole texture", "own": false, "ground": "#F4F1EA, #5B6270, #1E7B34, #17181B", "type": "rounded", "rows": "none", "fit": 5, "calm": false},
+{"name": "Toggle lane", "body": "a wide capsule lane with a knob that sits left when pending and right when liked, in indigo", "holds": "knob side shows state, word under it", "detail": "no shadow", "own": false, "ground": "#EEF0FF, #3B3FD8, #1B1D3A, #101223", "type": "default", "rows": "none", "fit": 4, "calm": false},
+{"name": "Index card", "body": "a flat white card with the doc path small on top, the status as a huge word, a ruled line", "holds": "status word is the hero", "detail": "no lines texture", "own": false, "ground": "#FFFFFF, #1B1B1F, #D9480F, #121214", "type": "default", "rows": "none", "fit": 5, "calm": false},
+{"name": "Quiet page", "body": "white ground, ink status word, one accent check icon when liked, gray path text", "holds": "status word and check icon", "detail": "nothing else", "own": false, "ground": "#FFFFFF, #111111, #1E7B34, #000000", "type": "default", "rows": "none", "fit": 5, "calm": true}
+]}

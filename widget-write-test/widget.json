@@ -1,0 +1,35 @@
+{
+ "skill": "8c08d1b6.276812d7",
+ "harness": "1.1",
+ "name": "Write test",
+ "prompt": "iPhone Home Screen widget \"Write test\" using my Claude artifacts connector. It shows the current status of the doc jobs/test1 and has one button, Mark as liked, that sets status to liked (sending the version it read). It may only touch the test artifact \"Widget write test\".",
+ "look": {
+  "level": 3,
+  "style": "Toggle lane",
+  "idea": "Is the test doc pending or liked",
+  "hero": "the status word over a toggle lane",
+  "palette": "deep purple ground, white ink, pink knob",
+  "type": "rounded",
+  "archetype": "headline"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": {
+  "name": "Claude artifacts",
+  "tools": [
+   "db_get",
+   "db_write"
+  ],
+  "reads": [
+   "db_get"
+  ]
+ },
+ "updates": [
+  {
+   "kind": "poll",
+   "origin": "inferred",
+   "minutes": 30
+  }
+ ]
+}
