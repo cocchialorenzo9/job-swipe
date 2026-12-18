@@ -31,20 +31,6 @@ widget = {
   timeline(ctx) { const s = ctx.state, out = []; if (s.armed && s.armed.until > ctx.now) out.push({ at: s.armed.until, state: { armed: null } }); if (s.tapUntil > ctx.now) out.push({ at: s.tapUntil, state: {} }); return out.sort((x, y) => x.at - y.at); },
   actions: {
     async refresh(ctx) { ctx.isTap = true; return widget.load(ctx); },
-    // The one write: status -> "liked" on jobs/test1 of the test artifact, with the version that load() read.
-    async like(ctx) {
-      const s = ctx.state;
-      if (s.status === "liked" || s.version == null) return;
-      let r;
-      try {
-        r = await connector.call("db_write", { slug: SLUG, ops: [{ op: "merge", path: PATH, ifVersion: s.version, data: { status: "liked" } }] });
-      } catch (e) {
-        if (e.confirm) { s.armed = { id: "like", until: ctx.now + 20000 }; return; }
-        throw e;
-      }
-      const v = r && r.data && r.data.results && r.data.results[0] && r.data.results[0].version;
-      s.status = "liked"; s.version = typeof v === "number" ? v : s.version + 1; s.loadedAt = ctx.now; s.armed = null;
-    },
   },
   render(ctx) {
     const s = ctx.state, f = ctx.family, { t, second, ink, gray, accent, ground, root: base, round } = system(PAL), root = { ...base, design: "rounded", align: "leading", spacing: 0 };
@@ -58,13 +44,13 @@ widget = {
       ZStack({ padding: 4 }, ZStack(Circle({ fill: liked ? accent : ink, width: lh - 8, height: lh - 8 }), liked && lh >= 24 ? Icon("check", { font: lh / 2, weight: "bold", color: ground, label: "Liked" }) : null)));
     const refresh = tapping && have ? Button({ action: "refresh" }, t("Tap again", 13, "semibold", { color: ground, background: accent, clip: "capsule", height: 32, padding: { horizontal: 8 }, fixedSize: true }))
       : round("arrow-clockwise", "Refresh", "refresh", undefined, { frameAlign: "topTrailing" });
-    const label = !have ? (tapping ? "Tap again" : "Load") : armed ? "Tap again" : liked ? "Liked" : "Mark as liked";
-    const btn = (o = {}) => Button({ action: !have ? "refresh" : "like", hidden: have && liked, maxWidth: "infinity" },
+    const label = tapping ? "Tap again" : !have ? "Load" : "Refresh";
+    const btn = (o = {}) => Button({ action: "refresh", maxWidth: "infinity" },
       t(label, small ? 13 : 15, "semibold", { color: ground, background: ink, clip: "capsule", height: bh, maxWidth: "infinity", textAlign: "center", padding: { horizontal: 8 }, ...o }));
     const row = (k, v) => HStack({ spacing: 8, maxWidth: "infinity" }, second(k, 15, { fixedSize: true }), Spacer(), v);
     const when = s.loadedAt ? Text({ date: s.loadedAt, style: "relative", font: 15, weight: "semibold", color: ink, lineLimit: 1 }) : t("not yet", 15, "semibold");
     const rows = (n) => VStack({ align: "leading", spacing: 8, ...LEFT }, row("Document", t(PATH, 15, "semibold")), row("Field", t("status", 15, "semibold")), row("Version", t(s.version == null ? "-" : s.version, 15, "semibold")), n > 3 ? row("Read", when) : null,
-      n > 3 ? VStack({ align: "leading", background: PAL.well, cornerRadius: 16, padding: 12, maxWidth: "infinity", frameAlign: "leading" }, second("Sets status to liked on this document.", 15, { lineLimit: 2, maxWidth: "infinity", frameAlign: "leading", height: 36 })) : null);
+      n > 3 ? VStack({ align: "leading", background: PAL.well, cornerRadius: 16, padding: 12, maxWidth: "infinity", frameAlign: "leading" }, second("Shows this status, read only.", 15, { lineLimit: 2, maxWidth: "infinity", frameAlign: "leading", height: 36 })) : null);
     if (small) return VStack(root, hero, Spacer({ minLength: 4 }), HStack({ spacing: 8, maxWidth: "infinity" }, lane, refresh), Spacer({ minLength: 4 }), btn());
     if (med) return HStack({ ...root, spacing: 16, align: "top" }, VStack({ align: "leading", spacing: 0, maxWidth: "infinity", maxHeight: "infinity" }, hero, Spacer({ minLength: 6 }), lane, Spacer({ minLength: 6 }), second(PATH + " - version " + (s.version == null ? "-" : s.version), 13, LEFT)),
       VStack({ align: "trailing", spacing: 0, width: 140, maxHeight: "infinity" }, refresh, Spacer({ minLength: 4 }), btn({ width: 140 })));
